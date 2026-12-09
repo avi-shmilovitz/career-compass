@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מצפן קריירה – אבחון והתאמה תעסוקתית</title>
+  <meta name="description" content="שאלון התאמה תעסוקתית מעמיק לצעירים בישראל – תחומי עניין, אישיות, יכולות וערכים, עם דוח המלצות מפורט על מקצועות, לימודים ושכר.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="home" aria-label="מצפן קריירה – דף הבית">
+        <span class="brand-logo" aria-hidden="true">🧭</span>
+        <span class="brand-text">מצפן קריירה</span>
+      </a>
+      <span class="save-indicator" id="saveIndicator" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <main id="app" class="container" aria-live="polite"></main>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-action="close-modal" aria-label="סגירה">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <footer class="site-footer no-print">
+    המערכת מספקת המלצות מבוססות נתונים ככלי עזר לקבלת החלטות, ואינה מחליפה ייעוץ אישי של פסיכולוג/ית תעסוקתי/ת.
+    התשובות נשמרות במכשיר שלך בלבד.
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="js/questions.js"></script>
+  <script src="js/professions.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
