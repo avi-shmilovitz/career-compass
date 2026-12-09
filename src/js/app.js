@@ -126,8 +126,8 @@
 
     app.innerHTML = `
       <section class="hero">
-        <h1>גלו את המקצוע <span class="grad">שבאמת מתאים לכם</span></h1>
-        <p class="lead">אבחון תעסוקתי מעמיק המבוסס על מודלים מקצועיים מוכרים (הולנד RIASEC, חמשת הגורמים הגדולים, יכולות וערכים) ומותאם לשוק העבודה בישראל.
+        <h1>הכוונה תעסוקתית – <span class="grad">המצפן של אבא</span></h1>
+        <p class="lead"><b>גלו את המקצוע שבאמת מתאים לכם.</b> אבחון תעסוקתי מעמיק המבוסס על מודלים מקצועיים מוכרים (הולנד RIASEC, חמשת הגורמים הגדולים, יכולות וערכים) ומותאם לשוק העבודה בישראל.
         בסיום תקבלו דוח אישי עם מקצועות מומלצים, נימוקים, מסלולי לימוד, מועדי הרשמה וטווחי שכר.</p>
         <div class="hero-actions">
           ${inProgress ? '' : `<button class="btn btn-primary btn-lg" data-action="start">${completed ? 'מילוי חדש' : 'בואו נתחיל'} ←</button>`}
@@ -501,7 +501,7 @@
       <div class="report" id="report">
         <header class="report-header avoid-break">
           <h1>דוח התאמה תעסוקתית${name ? ` – ${esc(name)}` : ''}</h1>
-          <div class="sub">הופק ב־${date} · מצפן קריירה</div>
+          <div class="sub">הופק ב־${date} · הכוונה תעסוקתית – המצפן של אבא</div>
           <div class="badges">
             <span class="badge">קוד הולנד: ${profile.hollandCode}</span>
             <span class="badge">${code.map((k) => E.TYPE_INFO[k].short).join(' · ')}</span>
@@ -580,7 +580,7 @@
   function summaryText() {
     const { profile, rec } = lastResult || computeResult();
     const lines = [];
-    lines.push(`🧭 מצפן קריירה – דוח התאמה תעסוקתית${profile.name ? ` של ${profile.name}` : ''}`);
+    lines.push(`🧭 המצפן של אבא – דוח התאמה תעסוקתית${profile.name ? ` של ${profile.name}` : ''}`);
     lines.push(`קוד הולנד: ${profile.hollandCode} (${profile.hollandCode.split('').map((k) => E.TYPE_INFO[k].short).join(', ')})`);
     lines.push('');
     lines.push('המקצועות המומלצים:');
@@ -592,7 +592,7 @@
 
   function pdfFileName() {
     const n = (lastResult && lastResult.profile.name) || '';
-    return `דוח-מצפן-קריירה${n ? `-${n.replace(/[\\/:*?"<>|\s]+/g, '_')}` : ''}.pdf`;
+    return `דוח-המצפן-של-אבא${n ? `-${n.replace(/[\\/:*?"<>|\s]+/g, '_')}` : ''}.pdf`;
   }
 
   async function makePdfBlob() {
@@ -605,11 +605,18 @@
       margin: [8, 8, 10, 8],
       filename: pdfFileName(),
       image: { type: 'jpeg', quality: 0.92 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000 },
+      // scrollX/Y = 0: otherwise html2canvas offsets the capture by the page scroll, producing blank leading pages.
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000, scrollX: 0, scrollY: 0 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['.avoid-break', 'tr'] },
     };
-    return window.html2pdf().set(opt).from(clone).outputPdf('blob');
+    const y = window.scrollY;
+    window.scrollTo(0, 0);
+    try {
+      return await window.html2pdf().set(opt).from(clone).outputPdf('blob');
+    } finally {
+      window.scrollTo(0, y);
+    }
   }
 
   function downloadBlob(blob, name) {
@@ -686,7 +693,7 @@
       closeModal();
       if (res.shared) return;
       if (res.blob) downloadBlob(res.blob, pdfFileName());
-      const subject = encodeURIComponent('דוח ההתאמה התעסוקתית שלי – מצפן קריירה');
+      const subject = encodeURIComponent('דוח ההתאמה התעסוקתית שלי – המצפן של אבא');
       const body = encodeURIComponent(`${summaryText()}\n\n(קובץ ה־PDF המלא הורד למחשב – יש לצרף אותו להודעה)`);
       window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
     });
