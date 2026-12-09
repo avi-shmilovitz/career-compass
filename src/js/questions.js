@@ -16,7 +16,7 @@
     { id: 'interests', title: 'תחומי עניין', icon: '✨', pageSize: 8,
       intro: 'עד כמה היית נהנה/ית מכל אחת מהפעילויות? אל תחשוב/י על כסף או על היכולת שלך – רק על ההנאה.' },
     { id: 'scenarios', title: 'תרחישים', icon: '🎯', pageSize: 3,
-      intro: 'בחר/י את התשובה שהכי מתארת אותך. אין תשובות נכונות או לא נכונות.' },
+      intro: 'בחר/י את התשובה שהכי מתארת אותך – ואם כמה מתאימות, אפשר לסמן עד 3. אין תשובות נכונות או לא נכונות.' },
     { id: 'personality', title: 'אישיות', icon: '🧠', pageSize: 10,
       intro: 'עד כמה כל משפט מתאר אותך? ענה/י לפי מי שאת/ה באמת, לא לפי מי שהיית רוצה להיות.' },
     { id: 'abilities', title: 'יכולות', icon: '💪', pageSize: 5,
@@ -142,7 +142,8 @@
   const Q = [];
 
   Q.push(
-    { id: 'name', section: 'about', type: 'text', optional: true, text: 'איך לקרוא לך? (יופיע בדוח)', placeholder: 'שם פרטי' },
+    { id: 'name', section: 'about', type: 'text', optional: true, text: 'איך לקרוא לך? (יופיע בדוח)', placeholder: 'שם פרטי',
+      hint: 'השם (אם הוזן) ותאריך השימוש נשמרים אצל מפעיל האתר לצורך מעקב אחר השימוש בלבד.' },
     { id: 'age', section: 'about', type: 'single', text: 'מה טווח הגילאים שלך?', options: [
       ['u18', 'עד 18'], ['18-21', '18–21'], ['22-25', '22–25'], ['26-30', '26–30'], ['30+', '30 ומעלה']] },
     { id: 'status', section: 'about', type: 'single', text: 'מה המצב שלך כרגע?', options: [
@@ -241,6 +242,8 @@
     { id: 'budget', section: 'constraints', type: 'single', text: 'מבחינה כלכלית, לימודים יקרים (מעל 100 אלף ₪) הם:', options: [
       ['ok', 'אפשריים'], ['hard', 'קשים אבל לא בלתי אפשריים'], ['no', 'לא רלוונטיים עבורי']] },
   );
+
+  Q.filter((q) => q.type === 'scenario').forEach((q) => { q.max = 3; });
 
   function buildPages() {
     const pages = [];

@@ -22,7 +22,32 @@
   let lastResult = null;
 
   function freshState() {
-    return { version: 1, answers: {}, page: 0, status: 'new', startedAt: null, updatedAt: null, completedAt: null };
+    return { version: 1, answers: {}, page: 0, status: 'new', startedAt: null, updatedAt: null, completedAt: null, sid: null, loggedStart: false, loggedDone: false };
+  }
+
+  /* ---------- usage tracking (optional, see js/config.js) ---------- */
+  const USAGE_URL = (window.CAREER_CONFIG && window.CAREER_CONFIG.usageEndpoint) || '';
+
+  function optionLabel(qid) {
+    const q = QB.byId[qid];
+    const o = q && q.options && q.options.find(([v]) => v === state.answers[qid]);
+    return o ? o[1] : '';
+  }
+
+  function logUsage(event, top) {
+    if (!USAGE_URL) return;
+    if (!state.sid) state.sid = Math.random().toString(36).slice(2, 10);
+    const payload = {
+      event, sid: state.sid,
+      name: String(state.answers.name || '').trim().slice(0, 40),
+      age: optionLabel('age'), status: optionLabel('status'),
+      top: top || [],
+    };
+    try {
+      // text/plain + no-cors keeps this a "simple" request that Apps Script accepts without CORS preflight.
+      fetch(USAGE_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+        .catch(() => {});
+    } catch (e) { /* tracking must never break the app */ }
   }
 
   /* ---------- persistence ---------- */
@@ -58,9 +83,12 @@
   }
 
   /* ---------- helpers ---------- */
+  // Scenario answers were single strings before multi-select; normalise both shapes.
+  const asArray = (a) => (Array.isArray(a) ? a : a != null && a !== '' ? [a] : []);
+
   function isAnswered(q) {
     const a = state.answers[q.id];
-    if (q.type === 'multi') return Array.isArray(a) && a.length > 0;
+    if (q.type === 'multi' || q.type === 'scenario') return asArray(a).length > 0;
     if (q.type === 'text') return !!(a && String(a).trim());
     return a != null && a !== '';
   }
@@ -164,6 +192,7 @@
           <li>מקבלים דוח מפורט עם 6 המלצות מובילות והמלצות נוספות – וגם צעדים מעשיים להמשך.</li>
         </ol>
         <p class="note">טיפ: ענו בכנות ולפי התחושה הראשונה. אין תשובות נכונות – יש רק תשובות שמתארות אתכם.</p>
+        ${USAGE_URL ? '<p class="note">🔒 לצורך מעקב אחר השימוש נשמרים אצל מפעיל האתר: השם (אם הוזן), תאריך השימוש, טווח הגילאים, המצב הנוכחי וההמלצות המובילות. שאר התשובות נשמרות במכשיר שלך בלבד.</p>' : ''}
       </div>`;
   }
 
@@ -197,14 +226,15 @@
       body = `<div class="options" role="radiogroup">${q.options.map(([v, l]) => `
         <button type="button" role="radio" aria-checked="${a === v}" class="opt ${a === v ? 'sel' : ''}" data-q="${q.id}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
     } else if (q.type === 'scenario') {
-      body = `<div class="options scenario" role="radiogroup">${q.options.map((o) => `
-        <button type="button" role="radio" aria-checked="${a === o.v}" class="opt ${a === o.v ? 'sel' : ''}" data-q="${q.id}" data-v="${o.v}">${esc(o.label)}</button>`).join('')}</div>`;
+      const arr = asArray(a);
+      body = `<div class="q-hint">אפשר לבחור עד ${q.max || 1} תשובות</div><div class="options scenario">${q.options.map((o) => `
+        <button type="button" aria-pressed="${arr.includes(o.v)}" class="opt ${arr.includes(o.v) ? 'sel' : ''}" data-q="${q.id}" data-v="${o.v}">${esc(o.label)}</button>`).join('')}</div>`;
     } else if (q.type === 'multi') {
       const arr = Array.isArray(a) ? a : [];
       body = `${q.hint ? `<div class="q-hint">${esc(q.hint)}</div>` : ''}<div class="chips">${q.options.map(([v, l]) => `
         <button type="button" aria-pressed="${arr.includes(v)}" class="chip ${arr.includes(v) ? 'sel' : ''}" data-q="${q.id}" data-v="${esc(v)}" data-multi="1">${esc(l)}</button>`).join('')}</div>`;
     } else if (q.type === 'text') {
-      body = `<input class="text-input" type="text" maxlength="40" data-q="${q.id}" placeholder="${esc(q.placeholder || '')}" value="${esc(a || '')}">`;
+      body = `${q.hint && USAGE_URL ? `<div class="q-hint">${esc(q.hint)}</div>` : ''}<input class="text-input" type="text" maxlength="40" data-q="${q.id}" placeholder="${esc(q.placeholder || '')}" value="${esc(a || '')}">`;
     }
     return `<div class="q ${isAnswered(q) ? 'answered' : ''}" id="q-${q.id}">
       <div class="q-title"><span class="q-num">${ORDER[q.id]}</span><span>${esc(q.text)}${q.optional ? ' <span class="note">(רשות)</span>' : ''}</span></div>
@@ -243,13 +273,13 @@
     const q = QB.byId[btn.dataset.q];
     if (!q) return;
     const card = btn.closest('.q');
-    if (q.type === 'multi') {
-      const arr = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
+    if (q.type === 'multi' || q.type === 'scenario') {
+      const arr = asArray(state.answers[q.id]).slice();
       const v = btn.dataset.v;
       const i = arr.indexOf(v);
       if (i >= 0) arr.splice(i, 1);
       else {
-        if (q.max && arr.length >= q.max) { toast(`אפשר לבחור עד ${q.max} תחומים`); return; }
+        if (q.max && arr.length >= q.max) { toast(`אפשר לבחור עד ${q.max} ${q.type === 'multi' ? 'תחומים' : 'תשובות'}`); return; }
         arr.push(v);
       }
       state.answers[q.id] = arr;
@@ -288,6 +318,7 @@
       return;
     }
     if (state.page < QB.PAGES.length - 1) {
+      if (state.page === 0 && !state.loggedStart) { logUsage('התחיל/ה'); state.loggedStart = true; }
       state.page++;
       save(true);
       go('quiz');
@@ -301,6 +332,9 @@
     if (firstMissing >= 0) { state.page = firstMissing; save(true); go('quiz'); toast('יש שאלות שלא נענו – העברנו אותך אליהן'); return; }
     state.status = 'completed';
     state.completedAt = new Date().toISOString();
+    const { rec } = computeResult();
+    logUsage(state.loggedDone ? 'עדכן/ה תשובות' : 'סיים/ה', rec.top.slice(0, 3).map((r) => `${r.prof.title} (${r.pct}%)`));
+    state.loggedDone = true;
     save(true);
     renderAnalyzing();
   }

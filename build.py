@@ -4,6 +4,7 @@ Usage: python build.py
 """
 import pathlib
 import re
+import time
 import urllib.request
 
 ROOT = pathlib.Path(__file__).parent
@@ -15,8 +16,14 @@ def inline_js(code: str) -> str:
     return '<script>\n' + code.replace('</script', '<\\/script') + '\n</script>'
 
 
-def fetch(url: str) -> str:
-    return urllib.request.urlopen(url, timeout=60).read().decode('utf-8')
+def fetch(url: str, attempts: int = 4) -> str:
+    for i in range(attempts):
+        try:
+            return urllib.request.urlopen(url, timeout=60).read().decode('utf-8')
+        except Exception:
+            if i == attempts - 1:
+                raise
+            time.sleep(3 * (i + 1))
 
 
 def main() -> None:
@@ -26,7 +33,7 @@ def main() -> None:
 
     html = CDN_SCRIPT.sub(lambda m: inline_js(fetch(m.group(1))), html)
 
-    for name in ['questions', 'professions', 'engine', 'app']:
+    for name in ['config', 'questions', 'professions', 'engine', 'app']:
         tag = f'<script src="js/{name}.js"></script>'
         code = (SRC / 'js' / f'{name}.js').read_text(encoding='utf-8')
         html = html.replace(tag, inline_js(code))

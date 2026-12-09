@@ -67,10 +67,13 @@
     const scen = Object.fromEntries(RIASEC.map((k) => [k, 0]));
     let scenCount = 0;
     questions.filter((q) => q.type === 'scenario').forEach((q) => {
-      const chosen = q.options.find((o) => o.v === answers[q.id]);
-      if (!chosen) return;
+      // Up to q.max answers per question (older saves store a single string); the question's weight is split evenly.
+      const raw = answers[q.id];
+      const picked = (Array.isArray(raw) ? raw : raw != null ? [raw] : [])
+        .map((v) => q.options.find((o) => o.v === v)).filter(Boolean);
+      if (!picked.length) return;
       scenCount++;
-      Object.entries(chosen.map).forEach(([k, w]) => { scen[k] += w; });
+      picked.forEach((o) => Object.entries(o.map).forEach(([k, w]) => { scen[k] += w / picked.length; }));
     });
 
     const riasec = {};
