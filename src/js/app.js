@@ -439,7 +439,7 @@
           <table class="paths-table">
             <thead><tr><th>מסלול</th><th>משך (שנים)</th><th>היכן לומדים</th><th>דרישות עיקריות</th></tr></thead>
             <tbody>${p.paths.map((pa) => `
-              <tr class="avoid-break"><td><b>${esc(pa.name)}</b></td><td>${esc(pa.years)}</td>
+              <tr class="avoid-break"><td><b>${esc(pa.name)}</b></td><td><span dir="ltr">${esc(pa.years)}</span></td>
               <td><div class="inst-list">${sortInst(pa.inst, profile.prefs.region).map((ins) => `<a class="inst ${ins.near ? 'near' : ''}" href="${esc(ins.url)}" target="_blank" rel="noopener">${ins.near ? '📍 ' : ''}${esc(ins.name)}</a>`).join('')}</div></td>
               <td>${esc(pa.req)}</td></tr>`).join('')}</tbody>
           </table>
@@ -595,27 +595,78 @@
     return `דוח-המצפן-של-אבא${n ? `-${n.replace(/[\\/:*?"<>|\s]+/g, '_')}` : ''}.pdf`;
   }
 
+  // PDF is built block-by-block: each block is rasterised by the browser itself (SVG foreignObject via
+  // html-to-image), so Hebrew/RTL text renders exactly as on screen, and blocks are never split between pages.
   async function makePdfBlob() {
-    if (!window.html2pdf) return null;
-    const src = $('#report');
-    const clone = src.cloneNode(true);
+    const H = window.htmlToImage;
+    const JsPDF = window.jspdf && window.jspdf.jsPDF;
+    if (!H || !JsPDF) return null;
+
+    const host = document.createElement('div');
+    host.className = 'pdf-host';
+    host.setAttribute('dir', 'rtl');
+    const clone = $('#report').cloneNode(true);
+    clone.removeAttribute('id');
     clone.classList.add('pdf-mode');
-    clone.setAttribute('dir', 'rtl');
-    const opt = {
-      margin: [8, 8, 10, 8],
-      filename: pdfFileName(),
-      image: { type: 'jpeg', quality: 0.92 },
-      // scrollX/Y = 0: otherwise html2canvas offsets the capture by the page scroll, producing blank leading pages.
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000, scrollX: 0, scrollY: 0 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.avoid-break', 'tr'] },
-    };
-    const y = window.scrollY;
-    window.scrollTo(0, 0);
+    host.appendChild(clone);
+    document.body.appendChild(host);
+
     try {
-      return await window.html2pdf().set(opt).from(clone).outputPdf('blob');
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const blocks = [];
+      Array.from(clone.children).forEach((child) => {
+        if (child.classList.contains('rec-card')) {
+          blocks.push(child.querySelector('.rec-head'));
+          child.querySelectorAll('.rec-body > section').forEach((s) => blocks.push(s));
+        } else {
+          blocks.push(child);
+        }
+      });
+
+      const fontEmbedCSS = await H.getFontEmbedCSS(clone).catch(() => '');
+      const opts = { pixelRatio: 2, backgroundColor: '#ffffff', fontEmbedCSS, skipFonts: !fontEmbedCSS };
+      // Safari often returns a blank first foreignObject render; a warm-up render avoids it.
+      await H.toCanvas(blocks[0], opts).catch(() => null);
+
+      const pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+      const PW = 210; const PH = 297; const M = 10; const GAP = 3;
+      const cr = clone.getBoundingClientRect();
+      const k = (PW - 2 * M) / cr.width; // mm per CSS px, same scale for all blocks
+      let y = M;
+
+      for (const block of blocks) {
+        const r = block.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const canvas = await H.toCanvas(block, opts);
+        const x = M + (r.left - cr.left) * k;
+        const w = r.width * k;
+        const h = r.height * k;
+        const maxH = PH - 2 * M;
+
+        if (h <= maxH) {
+          if (y + h > PH - M) { pdf.addPage(); y = M; }
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', x, y, w, h);
+          y += h + GAP;
+          continue;
+        }
+        // Oversized block (rare): slice the canvas across pages.
+        const pxPerMm = canvas.height / h;
+        let offset = 0;
+        while (offset < h) {
+          if (y > M + 1) { pdf.addPage(); y = M; }
+          const sliceH = Math.min(maxH, h - offset);
+          const part = document.createElement('canvas');
+          part.width = canvas.width;
+          part.height = Math.round(sliceH * pxPerMm);
+          part.getContext('2d').drawImage(canvas, 0, Math.round(offset * pxPerMm), canvas.width, part.height, 0, 0, canvas.width, part.height);
+          pdf.addImage(part.toDataURL('image/jpeg', 0.85), 'JPEG', x, y, w, sliceH);
+          offset += sliceH;
+          y += sliceH + GAP;
+        }
+      }
+      return pdf.output('blob');
     } finally {
-      window.scrollTo(0, y);
+      host.remove();
     }
   }
 

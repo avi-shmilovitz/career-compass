@@ -8,11 +8,15 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / 'src'
-LIB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+CDN_SCRIPT = re.compile(r'<script src="(https://cdnjs[^"]+)" defer></script>')
 
 
 def inline_js(code: str) -> str:
     return '<script>\n' + code.replace('</script', '<\\/script') + '\n</script>'
+
+
+def fetch(url: str) -> str:
+    return urllib.request.urlopen(url, timeout=60).read().decode('utf-8')
 
 
 def main() -> None:
@@ -20,15 +24,14 @@ def main() -> None:
     css = (SRC / 'css' / 'styles.css').read_text(encoding='utf-8')
     html = html.replace('<link rel="stylesheet" href="css/styles.css">', '<style>\n' + css + '\n</style>')
 
-    lib = urllib.request.urlopen(LIB_URL, timeout=60).read().decode('utf-8')
-    html = re.sub(r'<script src="https://cdnjs[^"]+" defer></script>', lambda _: inline_js(lib), html)
+    html = CDN_SCRIPT.sub(lambda m: inline_js(fetch(m.group(1))), html)
 
     for name in ['questions', 'professions', 'engine', 'app']:
         tag = f'<script src="js/{name}.js"></script>'
         code = (SRC / 'js' / f'{name}.js').read_text(encoding='utf-8')
         html = html.replace(tag, inline_js(code))
 
-    if 'src="js/' in html or 'href="css/' in html:
+    if 'src="js/' in html or 'href="css/' in html or 'src="https://cdnjs' in html:
         raise SystemExit('Bundling failed: unresolved local reference')
     out = ROOT / 'index.html'
     out.write_text(html, encoding='utf-8')
