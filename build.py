@@ -33,7 +33,7 @@ def main() -> None:
 
     html = CDN_SCRIPT.sub(lambda m: inline_js(fetch(m.group(1))), html)
 
-    for name in ['config', 'questions', 'professions', 'engine', 'app']:
+    for name in ['config', 'version', 'questions', 'professions', 'engine', 'app']:
         tag = f'<script src="js/{name}.js"></script>'
         code = (SRC / 'js' / f'{name}.js').read_text(encoding='utf-8')
         html = html.replace(tag, inline_js(code))

@@ -22,11 +22,12 @@
   let lastResult = null;
 
   function freshState() {
-    return { version: 1, answers: {}, page: 0, status: 'new', startedAt: null, updatedAt: null, completedAt: null, sid: null, loggedStart: false, loggedDone: false };
+    return { version: 1, answers: {}, page: 0, status: 'new', startedAt: null, updatedAt: null, completedAt: null, sid: null, loggedStart: false, loggedDone: false, checked: [], feedbackSent: false };
   }
 
   /* ---------- usage tracking (optional, see js/config.js) ---------- */
   const USAGE_URL = (window.CAREER_CONFIG && window.CAREER_CONFIG.usageEndpoint) || '';
+  const APP_VERSION = (window.CAREER_VERSION && window.CAREER_VERSION.current) || '';
 
   function optionLabel(qid) {
     const q = QB.byId[qid];
@@ -34,14 +35,15 @@
     return o ? o[1] : '';
   }
 
-  function logUsage(event, top) {
+  // Events: start | finish | check | feedback. The sheet keeps one row per user (sid) and updates it.
+  function logUsage(event, extra = {}) {
     if (!USAGE_URL) return;
     if (!state.sid) state.sid = Math.random().toString(36).slice(2, 10);
     const payload = {
-      event, sid: state.sid,
+      event, sid: state.sid, version: APP_VERSION,
       name: String(state.answers.name || '').trim().slice(0, 40),
       age: optionLabel('age'), status: optionLabel('status'),
-      top: top || [],
+      ...extra,
     };
     try {
       // text/plain + no-cors keeps this a "simple" request that Apps Script accepts without CORS preflight.
@@ -192,7 +194,7 @@
           <li>מקבלים דוח מפורט עם 6 המלצות מובילות והמלצות נוספות – וגם צעדים מעשיים להמשך.</li>
         </ol>
         <p class="note">טיפ: ענו בכנות ולפי התחושה הראשונה. אין תשובות נכונות – יש רק תשובות שמתארות אתכם.</p>
-        ${USAGE_URL ? '<p class="note">🔒 לצורך מעקב אחר השימוש נשמרים אצל מפעיל האתר: השם (אם הוזן), תאריך השימוש, טווח הגילאים, המצב הנוכחי וההמלצות המובילות. שאר התשובות נשמרות במכשיר שלך בלבד.</p>' : ''}
+        ${USAGE_URL ? '<p class="note">🔒 לצורך מעקב אחר השימוש נשמרים אצל מפעיל האתר: השם, זמני השימוש, הגרסה, טווח הגילאים, המצב הנוכחי, ההמלצות המובילות, מקצועות שבדקת ומשוב ששלחת. שאר התשובות נשמרות במכשיר שלך בלבד.</p>' : ''}
       </div>`;
   }
 
@@ -318,7 +320,7 @@
       return;
     }
     if (state.page < QB.PAGES.length - 1) {
-      if (state.page === 0 && !state.loggedStart) { logUsage('התחיל/ה'); state.loggedStart = true; }
+      if (state.page === 0 && !state.loggedStart) { logUsage('start'); state.loggedStart = true; }
       state.page++;
       save(true);
       go('quiz');
@@ -333,7 +335,7 @@
     state.status = 'completed';
     state.completedAt = new Date().toISOString();
     const { rec } = computeResult();
-    logUsage(state.loggedDone ? 'עדכן/ה תשובות' : 'סיים/ה', rec.top.slice(0, 3).map((r) => `${r.prof.title} (${r.pct}%)`));
+    logUsage('finish', { top: rec.top.slice(0, 3).map((r) => `${r.prof.title} (${r.pct}%)`) });
     state.loggedDone = true;
     save(true);
     renderAnalyzing();
@@ -422,22 +424,23 @@
     return steps;
   }
 
-  function recCardHTML(r, i, profile, salaryMax) {
+  function recCardHTML(r, i, profile, salaryMax, opts = {}) {
     const p = r.prof;
     const levels = [['התחלתי', p.salary[0]], ['4–7 שנות ניסיון', p.salary[1]], ['בכיר/ה', p.salary[2]]];
     const factorNames = { riasec: 'תחומי עניין', abilities: 'יכולות', values: 'ערכים', personality: 'אישיות', areas: 'תחומים שבחרת', market: 'שוק העבודה' };
     return `
-    <article class="rec-card">
+    <article class="rec-card${opts.cls ? ` ${opts.cls}` : ''}"${opts.id ? ` id="${opts.id}"` : ''}>
       <div class="rec-head avoid-break">
         <span class="icon">${p.icon}</span>
         <div class="grow">
-          <div class="rec-rank">המלצה #${i + 1}</div>
+          <div class="rec-rank">${opts.label || `המלצה #${i + 1}`}</div>
           <h3>${esc(p.title)}</h3>
           <div class="note">${esc(p.desc)}</div>
         </div>
         ${ringSVG(r.pct)}
       </div>
       <div class="rec-body">
+        ${opts.verdict || ''}
         <section class="avoid-break">
           <h4>✅ למה זה מתאים לך</h4>
           <ul class="why">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -504,7 +507,8 @@
     const name = profile.name;
     const date = new Date(state.completedAt || Date.now()).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
     const code = profile.hollandCode.split('');
-    const salaryMax = Math.max(...rec.top.map((r) => r.prof.salary[2][1])) * 1.05;
+    const checkedRecs = (state.checked || []).map((id) => rec.all.find((r) => r.id === id)).filter(Boolean);
+    const salaryMax = Math.max(...rec.top.concat(checkedRecs).map((r) => r.prof.salary[2][1])) * 1.05;
     const rel = profile.reliability;
     const relCls = rel.score >= 80 ? 'high' : rel.score >= 60 ? 'mid' : 'low';
 
@@ -535,7 +539,7 @@
       <div class="report" id="report">
         <header class="report-header avoid-break">
           <h1>דוח התאמה תעסוקתית${name ? ` – ${esc(name)}` : ''}</h1>
-          <div class="sub">הופק ב־${date} · הכוונה תעסוקתית – המצפן של אבא</div>
+          <div class="sub">הופק ב־${date} · הכוונה תעסוקתית – המצפן של אבא${APP_VERSION ? ` · גרסה ${APP_VERSION}` : ''}</div>
           <div class="badges">
             <span class="badge">קוד הולנד: ${profile.hollandCode}</span>
             <span class="badge">${code.map((k) => E.TYPE_INFO[k].short).join(' · ')}</span>
@@ -588,6 +592,9 @@
             <span class="pct-chip">${r.pct}%</span></div>`).join('')}</div>
         </section>
 
+        ${checkedRecs.length ? `<h2 style="margin:10px 0 0" id="checkedTitle">🔎 מקצועות שבדקת</h2>
+        ${checkedRecs.map((r) => recCardHTML(r, 0, profile, salaryMax, { label: 'המקצוע שבדקת', cls: 'checked-card', id: `chk-${r.id}`, verdict: verdictHTML(r, rec) })).join('')}` : ''}
+
         <section class="card r-section avoid-break">
           <h2>📌 מידע שימושי ולוח זמנים</h2>
           <ul>
@@ -607,7 +614,132 @@
           <p>נתוני השכר, הביקוש ומועדי ההרשמה הם הערכות על בסיס מידע ציבורי (סקרי שכר, פרסומי הלמ״ס, אתרי המוסדות) ועשויים להשתנות – יש לאמת מול המוסדות לפני קבלת החלטה.
           הדוח הוא כלי עזר ואינו מחליף אבחון אישי של פסיכולוג/ית תעסוקתי/ת או יועץ/ת קריירה.</p>
         </section>
-      </div>`;
+      </div>
+
+      <section class="card post-panel no-print" id="checkPanel">
+        <h2>🤔 חושב/ת על מקצוע אחר?</h2>
+        <p class="note">הקלד/י מקצוע שאת/ה שוקל/ת, והמערכת תנתח עד כמה הוא מתאים לך לפי התשובות והפרופיל שלך. הבדיקה תתווסף לדוח ול־PDF.</p>
+        <form class="check-form" data-form="check" autocomplete="off">
+          <input type="text" id="checkInput" list="profList" placeholder="למשל: אדריכלות, פסיכולוגיה, מתכנת…" maxlength="60" />
+          <datalist id="profList">${D.PROFESSIONS.map((p) => `<option value="${esc(p.title)}"></option>`).join('')}</datalist>
+          <button class="btn btn-primary" type="submit">בדוק התאמה</button>
+        </form>
+        <div id="checkMsg" class="check-msg" aria-live="polite"></div>
+      </section>
+
+      <section class="card post-panel no-print" id="feedbackPanel">
+        <h2>💬 משוב והצעות לשיפור</h2>
+        ${state.feedbackSent ? '<p class="thanks">🙏 תודה רבה על המשוב! אפשר לשלוח משוב נוסף בכל עת.</p>' : ''}
+        <form class="feedback-form" data-form="feedback">
+          <label>עד כמה הדוח היה מועיל לך?</label>
+          <div class="stars" role="radiogroup">${[1, 2, 3, 4, 5].map((n) => `<label class="star"><input type="radio" name="rating" value="${n}"><span>${'★'.repeat(n)}</span></label>`).join('')}</div>
+          <label for="fbText">משוב חופשי</label>
+          <textarea id="fbText" rows="3" maxlength="1000" placeholder="מה אהבת? מה היה חסר או לא מדויק?"></textarea>
+          <label for="fbFeatures">רעיונות ובקשות לפיצ'רים חדשים</label>
+          <textarea id="fbFeatures" rows="3" maxlength="1000" placeholder="מה היית רוצה שהמערכת תדע לעשות?"></textarea>
+          <button class="btn btn-primary" type="submit">שליחת משוב</button>
+        </form>
+      </section>`;
+  }
+
+  /* ---------- "check a profession I'm considering" ---------- */
+  const ALIASES = {
+    'מתכנת': 'software', 'תכנות': 'software', 'הייטק': 'software', 'רופא': 'physician', 'רפואה': 'physician',
+    'אחות': 'nurse', 'אח': 'nurse', 'סיעוד': 'nurse', 'מורה': 'teacher', 'הוראה': 'teacher', 'גננת': 'earlyed', 'גנן': 'earlyed',
+    'פסיכולוג': 'psychologist', 'עורך דין': 'lawyer', 'עוד': 'lawyer', 'משפטים': 'lawyer', 'רואה חשבון': 'cpa', 'ראיית חשבון': 'cpa',
+  };
+
+  const norm = (s) => String(s || '').toLowerCase().replace(/["'״׳`]/g, '').replace(/[()\-–/,.]/g, ' ')
+    .split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ית|ות|ים|ה|ת)$/, '') : w)).join(' ');
+
+  function findProfession(query) {
+    const q = String(query || '').trim();
+    if (!q) return null;
+    const P = D.PROFESSIONS;
+    const exact = P.find((p) => p.title === q);
+    if (exact) return exact;
+    const nq = norm(q);
+    if (!nq) return null;
+    const alias = Object.keys(ALIASES).find((a) => norm(a) === nq);
+    if (alias) return P.find((p) => p.id === ALIASES[alias]) || null;
+    const byTitle = P.find((p) => norm(p.title).includes(nq)) || P.find((p) => nq.includes(norm(p.title)));
+    if (byTitle) return byTitle;
+    const words = nq.split(' ').filter((w) => w.length >= 3);
+    let best = null; let bestHits = 0;
+    P.forEach((p) => {
+      const hay = norm(`${p.title} ${p.desc || ''}`);
+      const hits = words.filter((w) => hay.includes(w)).length;
+      if (hits > bestHits) { best = p; bestHits = hits; }
+    });
+    return bestHits && bestHits >= Math.ceil(words.length / 2) ? best : null;
+  }
+
+  function verdictHTML(r, rec) {
+    const rank = rec.all.findIndex((x) => x.id === r.id) + 1;
+    const top = rec.top[0];
+    const lvl = r.pct >= 70 ? 'high' : r.pct >= 50 ? 'mid' : 'low';
+    const head = { high: '🟢 התאמה גבוהה', mid: '🟡 התאמה חלקית', low: '🔴 התאמה נמוכה' }[lvl];
+    const text = {
+      high: 'המקצוע הזה תואם היטב את הפרופיל שלך – שווה לשקול אותו ברצינות לצד ההמלצות המובילות.',
+      mid: 'יש במקצוע הזה רכיבים שמתאימים לך, אבל גם פערים. כדאי לבדוק לעומק (שיחה עם אנשי מקצוע, יום חשיפה) לפני החלטה.',
+      low: 'לפי התשובות שלך, המקצוע הזה פחות תואם את תחומי העניין, היכולות או הערכים שלך. אם הוא בכל זאת מושך אותך – בדוק/י מה בדיוק מושך, ואולי מקצוע קרוב יתאים יותר.',
+    }[lvl];
+    const gap = top && top.id !== r.id ? top.pct - r.pct : 0;
+    const factorNames = { riasec: 'תחומי עניין', abilities: 'יכולות', values: 'ערכים', personality: 'אישיות', areas: 'תחומים שבחרת', market: 'שוק העבודה' };
+    const parts = Object.entries(r.parts || {}).filter(([k]) => factorNames[k]).sort((a, b) => b[1] - a[1]);
+    const strong = parts.slice(0, 2).map(([k]) => factorNames[k]).join(' ו');
+    const weak = parts.slice(-2).filter(([, v]) => v < 0.6).map(([k]) => factorNames[k]).join(' ו');
+    return `<section class="avoid-break verdict ${lvl}">
+      <h4>${head} – ${r.pct}%</h4>
+      <p>${text}</p>
+      <ul>
+        <li>דירוג: מקום <b>${rank}</b> מתוך ${rec.all.length} מקצועות במאגר.</li>
+        ${gap > 0 ? `<li>ההמלצה המובילה שלך (${esc(top.prof.title)}) גבוהה ממנו ב־${gap} נקודות אחוז.</li>` : ''}
+        ${strong ? `<li>נקודות חוזק בהתאמה: ${strong}.</li>` : ''}
+        ${weak ? `<li>פערים עיקריים: ${weak}.</li>` : ''}
+        ${r.feas && r.feas.factor < 0.95 ? '<li>חלק מהאילוצים שציינת (משך לימודים, תנאי קבלה, תקציב וכו׳) מקשים על המסלול הזה – ראו "שימו לב" למטה.</li>' : ''}
+      </ul>
+    </section>`;
+  }
+
+  function checkProfession(query) {
+    const msg = $('#checkMsg');
+    const p = findProfession(query);
+    if (!p) {
+      msg.innerHTML = `לא מצאנו את "${esc(query)}" במאגר של ${D.PROFESSIONS.length} המקצועות. נסו ניסוח אחר או בחרו מהרשימה שנפתחת בהקלדה. (הבקשה נרשמה ותעזור לנו להרחיב את המאגר.)`;
+      logUsage('check', { profession: `${String(query).trim().slice(0, 60)} (לא במאגר)` });
+      return;
+    }
+    const { rec } = lastResult || computeResult();
+    const r = rec.all.find((x) => x.id === p.id);
+    const topIdx = rec.top.findIndex((x) => x.id === p.id);
+    logUsage('check', { profession: `${p.title} (${r.pct}%)` });
+    if (topIdx >= 0) {
+      toast(`${p.title} כבר נמצא בהמלצות שלך (המלצה #${topIdx + 1}, ${r.pct}%)`);
+      const card = $$('#report > .rec-card')[topIdx];
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    state.checked = (state.checked || []).filter((id) => id !== p.id).concat(p.id);
+    save();
+    renderReport();
+    const el = document.getElementById(`chk-${p.id}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(`נוספה בדיקת התאמה: ${p.title} – ${r.pct}%`);
+  }
+
+  function sendFeedback(form) {
+    const rating = (form.querySelector('input[name="rating"]:checked') || {}).value || '';
+    const feedback = $('#fbText').value.trim().slice(0, 1000);
+    const features = $('#fbFeatures').value.trim().slice(0, 1000);
+    if (!rating && !feedback && !features) { toast('אפשר לדרג או לכתוב משהו לפני השליחה 🙂'); return; }
+    logUsage('feedback', { rating, feedback, features });
+    state.feedbackSent = true;
+    save();
+    form.reset();
+    const panel = $('#feedbackPanel');
+    if (!panel.querySelector('.thanks')) panel.querySelector('h2').insertAdjacentHTML('afterend', '<p class="thanks">🙏 תודה רבה על המשוב! אפשר לשלוח משוב נוסף בכל עת.</p>');
+    toast('המשוב נשלח – תודה!');
   }
 
   /* ---------- export & share ---------- */
@@ -830,6 +962,7 @@
       case 'send-email': sendEmail(el); break;
       case 'send-whatsapp': sendWhatsApp(el); break;
       case 'close-modal': closeModal(); break;
+      case 'whats-new': whatsNew(); break;
       default: break;
     }
   });
@@ -838,8 +971,11 @@
     const t = ev.target;
     if (t.matches('input[data-q]')) {
       state.answers[t.dataset.q] = t.value;
-      t.closest('.q').classList.toggle('answered', !!t.value.trim());
+      const card = t.closest('.q');
+      card.classList.toggle('answered', !!t.value.trim());
+      card.classList.remove('missing');
       save();
+      refreshProgress();
     }
   });
 
@@ -851,6 +987,28 @@
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
   });
 
+  document.addEventListener('submit', (ev) => {
+    const form = ev.target.closest('form[data-form]');
+    if (!form) return;
+    ev.preventDefault();
+    if (form.dataset.form === 'check') {
+      const v = $('#checkInput').value.trim();
+      if (!v) { toast('הקלד/י שם של מקצוע'); return; }
+      checkProfession(v);
+    } else if (form.dataset.form === 'feedback') sendFeedback(form);
+  });
+
+  function whatsNew() {
+    const V = window.CAREER_VERSION;
+    if (!V) return;
+    openModal(`<h3>מה חדש? · גרסה ${esc(V.current)}</h3>
+      <div class="release-notes">${V.notes.map((n) => `<div class="release"><h4>גרסה ${esc(n.v)} <span class="note">${esc(n.date || '')}</span></h4>
+        <ul>${n.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+      <div class="actions"><button class="btn btn-primary" data-action="close-modal">סגירה</button></div>`);
+  }
+
   load();
+  const verEl = document.getElementById('appVersion');
+  if (verEl) verEl.textContent = APP_VERSION;
   go('welcome');
 })();

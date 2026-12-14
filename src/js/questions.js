@@ -142,8 +142,8 @@
   const Q = [];
 
   Q.push(
-    { id: 'name', section: 'about', type: 'text', optional: true, text: 'איך לקרוא לך? (יופיע בדוח)', placeholder: 'שם פרטי',
-      hint: 'השם (אם הוזן) ותאריך השימוש נשמרים אצל מפעיל האתר לצורך מעקב אחר השימוש בלבד.' },
+    { id: 'name', section: 'about', type: 'text', text: 'איך קוראים לך? (יופיע בדוח)', placeholder: 'שם פרטי',
+      hint: 'השם ותאריך השימוש נשמרים אצל מפעיל האתר לצורך מעקב אחר השימוש בלבד.' },
     { id: 'age', section: 'about', type: 'single', text: 'מה טווח הגילאים שלך?', options: [
       ['u18', 'עד 18'], ['18-21', '18–21'], ['22-25', '22–25'], ['26-30', '26–30'], ['30+', '30 ומעלה']] },
     { id: 'status', section: 'about', type: 'single', text: 'מה המצב שלך כרגע?', options: [
