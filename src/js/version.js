@@ -1,7 +1,10 @@
 /* App version and release notes (newest first). Bump `current` and add a note for every deploy. */
 window.CAREER_VERSION = {
-  current: '2.0',
+  current: '2.1',
   notes: [
+    { v: '2.1', date: '14.12.2026', items: [
+      'תיקון: בבדיקת מקצוע שאינו תואם בדיוק לרשימה, המערכת מציעה אפשרויות לבחירה במקום לנחש – כך שהניתוח תמיד מתייחס למקצוע שהתכוונת אליו',
+    ] },
     { v: '2.0', date: '14.12.2026', items: [
       'שם הוא שדה חובה',
       'בדיקת התאמה למקצוע שאת/ה שוקל/ת – אחרי קבלת הדוח',

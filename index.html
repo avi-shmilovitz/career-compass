@@ -250,6 +250,8 @@ button { font-family: inherit; }
 .check-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .check-form input { flex: 1 1 240px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
 .check-msg { margin-top: 10px; color: var(--warn); }
+.check-msg .pick { color: var(--text); font-weight: 600; margin-bottom: 8px; }
+.pick-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .checked-card { border: 2px dashed var(--primary); }
 .verdict { border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
 .verdict h4 { margin-top: 0; }
@@ -269,6 +271,8 @@ button { font-family: inherit; }
 .star input:focus-visible + span { outline: 2px solid var(--primary); }
 .thanks { background: var(--accent-50); padding: 10px 14px; border-radius: 10px; }
 .pdf-mode .checked-card { border: none; }
+.pdf-mode .no-print { display: none !important; }
+.remove-check { margin-inline-start: auto; align-self: flex-start; font-size: .85rem; padding: 4px 10px; }
 
 @media (max-width: 720px) {
   .container { padding: 16px 12px 40px; }
@@ -738,8 +742,11 @@ window.CAREER_CONFIG = {
   <script>
 /* App version and release notes (newest first). Bump `current` and add a note for every deploy. */
 window.CAREER_VERSION = {
-  current: '2.0',
+  current: '2.1',
   notes: [
+    { v: '2.1', date: '14.12.2026', items: [
+      'תיקון: בבדיקת מקצוע שאינו תואם בדיוק לרשימה, המערכת מציעה אפשרויות לבחירה במקום לנחש – כך שהניתוח תמיד מתייחס למקצוע שהתכוונת אליו',
+    ] },
     { v: '2.0', date: '14.12.2026', items: [
       'שם הוא שדה חובה',
       'בדיקת התאמה למקצוע שאת/ה שוקל/ת – אחרי קבלת הדוח',
@@ -2655,6 +2662,7 @@ window.CAREER_VERSION = {
           <div class="note">${esc(p.desc)}</div>
         </div>
         ${ringSVG(r.pct)}
+        ${opts.removable ? `<button type="button" class="btn btn-ghost remove-check no-print" data-action="remove-check" data-id="${r.id}" title="הסרת הבדיקה מהדוח">✕ הסרה</button>` : ''}
       </div>
       <div class="rec-body">
         ${opts.verdict || ''}
@@ -2810,7 +2818,7 @@ window.CAREER_VERSION = {
         </section>
 
         ${checkedRecs.length ? `<h2 style="margin:10px 0 0" id="checkedTitle">🔎 מקצועות שבדקת</h2>
-        ${checkedRecs.map((r) => recCardHTML(r, 0, profile, salaryMax, { label: 'המקצוע שבדקת', cls: 'checked-card', id: `chk-${r.id}`, verdict: verdictHTML(r, rec) })).join('')}` : ''}
+        ${checkedRecs.map((r) => recCardHTML(r, 0, profile, salaryMax, { label: 'המקצוע שבדקת', cls: 'checked-card', removable: true, id: `chk-${r.id}`, verdict: verdictHTML(r, rec) })).join('')}` : ''}
 
         <section class="card r-section avoid-break">
           <h2>📌 מידע שימושי ולוח זמנים</h2>
@@ -2861,36 +2869,56 @@ window.CAREER_VERSION = {
 
   /* ---------- "check a profession I'm considering" ---------- */
   const ALIASES = {
-    'מתכנת': 'software', 'תכנות': 'software', 'הייטק': 'software', 'רופא': 'physician', 'רפואה': 'physician',
+    'מתכנת': 'software', 'תכנות': 'software', 'הייטק': 'software', 'מפתח': 'software', 'רופא': 'physician', 'רפואה': 'physician',
     'אחות': 'nurse', 'אח': 'nurse', 'סיעוד': 'nurse', 'מורה': 'teacher', 'הוראה': 'teacher', 'גננת': 'earlyed', 'גנן': 'earlyed',
     'פסיכולוג': 'psychologist', 'עורך דין': 'lawyer', 'עוד': 'lawyer', 'משפטים': 'lawyer', 'רואה חשבון': 'cpa', 'ראיית חשבון': 'cpa',
+    'סייבר': 'cyber', 'אבטחת מידע': 'cyber', 'האקר': 'cyber', 'דאטה': 'datasci', 'דאטה סיינטיסט': 'datasci', 'בינה מלאכותית': 'ai',
+    'ai': 'ai', 'אנליסט': 'analyst', 'qa': 'qa', 'בודק תוכנה': 'qa', 'ux': 'ux', 'עיצוב': 'graphic', 'חשמלאי': 'electrician',
+    'מכונאי': 'autotech', 'מכונאי רכב': 'autotech', 'מוסכניק': 'autotech', 'טכנאי מזגנים': 'hvac', 'מיזוג': 'hvac',
+    'עיתונאי': 'content', 'כתב': 'content', 'קופירייטר': 'content', 'עורך וידאו': 'video', 'יוטיובר': 'video', 'יוצר תוכן': 'video',
+    'ביולוג': 'biotech', 'ביולוגיה': 'biotech', 'ביוטכנולוגיה': 'biotech', 'חוקר': 'biotech', 'חקלאי': 'agro', 'חקלאות': 'agro',
+    'תזונאי': 'dietitian', 'דיאטנית': 'dietitian', 'דיאטן': 'dietitian', 'אופטומטריסט': 'optometrist', 'אופטיקאי': 'optometrist',
+    'פרמדיק': 'paramedic', 'פראמדיק': 'paramedic', 'חובש': 'paramedic', 'רוקחות': 'pharmacist', 'שיניים': 'dentist',
+    'מרפאה בעיסוק': 'ot', 'ריפוי בעיסוק': 'ot', 'קלינאית תקשורת': 'slp', 'עובדת סוציאלית': 'socialwork', 'עבודה סוציאלית': 'socialwork',
+    'שיווק': 'marketing', 'משווק': 'marketing', 'איש מכירות': 'sales', 'מכירות': 'sales', 'משאבי אנוש': 'hr', 'לוגיסטיקה': 'logistics',
+    'מנהל עבודה': 'sitemanager', 'קבלן': 'sitemanager', 'מהנדס בניין': 'civil', 'הנדסה אזרחית': 'civil', 'הנדסת תעשייה וניהול': 'ie',
+    'כלכלה': 'economist', 'מנהלת חשבונות': 'bookkeeper', 'חשב שכר': 'bookkeeper', 'אדריכלות': 'architect',
+    'מאמן': 'fitness', 'מאמן כושר': 'fitness', 'מדריך כושר': 'fitness', 'שוטר': 'police', 'טייס': 'pilot', 'שף': 'chef', 'טבח': 'chef',
+    'מנהל מוצר': 'product', 'פרודקט': 'product', 'איכות הסביבה': 'environment', 'קיימות': 'environment',
   };
 
   const norm = (s) => String(s || '').toLowerCase().replace(/["'״׳`]/g, '').replace(/[()\-–/,.]/g, ' ')
     .split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ית|ות|ים|ה|ת)$/, '') : w)).join(' ');
 
+  // Words match when equal, or when one is a prefix of the other (e.g. "מהנדס" ~ "מהנדסת"), ignoring tiny fragments.
+  const wordHit = (qw, tw) => qw === tw || (qw.length >= 3 && tw.length >= 3 && (tw.startsWith(qw) || qw.startsWith(tw)));
+  const titleWords = (p) => norm(p.title).split(' ').filter((w) => w.length >= 2);
+
+  // Returns { match } only when we are sure which profession was meant; otherwise { candidates } for the user to choose.
+  // Never guesses silently – a wrong guess would analyse a different profession than the one the user typed.
   function findProfession(query) {
     const q = String(query || '').trim();
-    if (!q) return null;
     const P = D.PROFESSIONS;
+    if (!q) return { candidates: [] };
     const exact = P.find((p) => p.title === q);
-    if (exact) return exact;
+    if (exact) return { match: exact };
     const nq = norm(q);
-    if (!nq) return null;
+    if (!nq) return { candidates: [] };
     const alias = Object.keys(ALIASES).find((a) => norm(a) === nq);
-    if (alias) return P.find((p) => p.id === ALIASES[alias]) || null;
-    const byTitle = P.find((p) => norm(p.title).includes(nq)) || P.find((p) => nq.includes(norm(p.title)));
-    if (byTitle) return byTitle;
-    const words = nq.split(' ').filter((w) => w.length >= 3);
-    let best = null; let bestHits = 0;
-    P.forEach((p) => {
-      const hay = norm(`${p.title} ${p.desc || ''}`);
-      const hits = words.filter((w) => hay.includes(w)).length;
-      if (hits > bestHits) { best = p; bestHits = hits; }
-    });
-    return bestHits && bestHits >= Math.ceil(words.length / 2) ? best : null;
-  }
+    if (alias) return { match: P.find((p) => p.id === ALIASES[alias]) };
+    const same = P.find((p) => norm(p.title) === nq);
+    if (same) return { match: same };
 
+    const qWords = nq.split(' ').filter((w) => w.length >= 2);
+    const scored = P.map((p) => {
+      const tw = titleWords(p);
+      const hits = qWords.filter((w) => tw.some((x) => wordHit(w, x))).length;
+      return { p, hits, full: hits === qWords.length };
+    }).filter((x) => x.hits > 0).sort((x, y) => y.hits - x.hits);
+    const full = scored.filter((x) => x.full);
+    if (full.length === 1) return { match: full[0].p };
+    return { candidates: (full.length ? full : scored).slice(0, 5).map((x) => x.p) };
+  }
   function verdictHTML(r, rec) {
     const rank = rec.all.findIndex((x) => x.id === r.id) + 1;
     const top = rec.top[0];
@@ -2919,14 +2947,30 @@ window.CAREER_VERSION = {
     </section>`;
   }
 
+  let pendingQuery = '';
+
+  function notInDb(query) {
+    $('#checkMsg').innerHTML = `לא מצאנו את "${esc(query)}" במאגר של ${D.PROFESSIONS.length} המקצועות. נסו ניסוח אחר או בחרו מהרשימה שנפתחת בהקלדה. (הבקשה נרשמה ותעזור לנו להרחיב את המאגר.)`;
+    logUsage('check', { profession: `${String(query).trim().slice(0, 60)} (לא במאגר)` });
+  }
+
   function checkProfession(query) {
     const msg = $('#checkMsg');
-    const p = findProfession(query);
-    if (!p) {
-      msg.innerHTML = `לא מצאנו את "${esc(query)}" במאגר של ${D.PROFESSIONS.length} המקצועות. נסו ניסוח אחר או בחרו מהרשימה שנפתחת בהקלדה. (הבקשה נרשמה ותעזור לנו להרחיב את המאגר.)`;
-      logUsage('check', { profession: `${String(query).trim().slice(0, 60)} (לא במאגר)` });
+    msg.innerHTML = '';
+    const found = findProfession(query);
+    if (!found.match) {
+      if (!found.candidates.length) { notInDb(query); return; }
+      pendingQuery = String(query).trim().slice(0, 60);
+      msg.innerHTML = `<div class="pick">לא מצאנו בדיוק את "${esc(query)}". למה התכוונת?</div>
+        <div class="pick-list">${found.candidates.map((c) => `<button type="button" class="btn btn-secondary" data-action="check-pick" data-id="${c.id}">${c.icon} ${esc(c.title)}</button>`).join('')}
+        <button type="button" class="btn btn-ghost" data-action="check-none">אף אחד מאלה</button></div>`;
       return;
     }
+    analyseProfession(found.match);
+  }
+
+  function analyseProfession(p) {
+    $('#checkMsg').innerHTML = '';
     const { rec } = lastResult || computeResult();
     const r = rec.all.find((x) => x.id === p.id);
     const topIdx = rec.top.findIndex((x) => x.id === p.id);
@@ -3180,6 +3224,9 @@ window.CAREER_VERSION = {
       case 'send-whatsapp': sendWhatsApp(el); break;
       case 'close-modal': closeModal(); break;
       case 'whats-new': whatsNew(); break;
+      case 'check-pick': { const p = D.PROFESSIONS.find((x) => x.id === el.dataset.id); if (p) analyseProfession(p); break; }
+      case 'check-none': notInDb(pendingQuery); break;
+      case 'remove-check': state.checked = (state.checked || []).filter((id) => id !== el.dataset.id); save(true); renderReport(); { const cp = $('#checkPanel'); if (cp) cp.scrollIntoView({ block: 'center' }); } break;
       default: break;
     }
   });
