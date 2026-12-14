@@ -652,7 +652,7 @@
     'ai': 'ai', 'אנליסט': 'analyst', 'qa': 'qa', 'בודק תוכנה': 'qa', 'ux': 'ux', 'עיצוב': 'graphic', 'חשמלאי': 'electrician',
     'מכונאי': 'autotech', 'מכונאי רכב': 'autotech', 'מוסכניק': 'autotech', 'טכנאי מזגנים': 'hvac', 'מיזוג': 'hvac',
     'עיתונאי': 'content', 'כתב': 'content', 'קופירייטר': 'content', 'עורך וידאו': 'video', 'יוטיובר': 'video', 'יוצר תוכן': 'video',
-    'ביולוג': 'biotech', 'ביולוגיה': 'biotech', 'ביוטכנולוגיה': 'biotech', 'חוקר': 'biotech', 'חקלאי': 'agro', 'חקלאות': 'agro',
+    'ביולוג': 'biotech', 'ביולוגיה': 'biotech', 'ביוטכנולוגיה': 'biotech', 'חוקר': 'biotech', 'חקלאות': 'agro',
     'תזונאי': 'dietitian', 'דיאטנית': 'dietitian', 'דיאטן': 'dietitian', 'אופטומטריסט': 'optometrist', 'אופטיקאי': 'optometrist',
     'פרמדיק': 'paramedic', 'פראמדיק': 'paramedic', 'חובש': 'paramedic', 'רוקחות': 'pharmacist', 'שיניים': 'dentist',
     'מרפאה בעיסוק': 'ot', 'ריפוי בעיסוק': 'ot', 'קלינאית תקשורת': 'slp', 'עובדת סוציאלית': 'socialwork', 'עבודה סוציאלית': 'socialwork',
@@ -661,6 +661,24 @@
     'כלכלה': 'economist', 'מנהלת חשבונות': 'bookkeeper', 'חשב שכר': 'bookkeeper', 'אדריכלות': 'architect',
     'מאמן': 'fitness', 'מאמן כושר': 'fitness', 'מדריך כושר': 'fitness', 'שוטר': 'police', 'טייס': 'pilot', 'שף': 'chef', 'טבח': 'chef',
     'מנהל מוצר': 'product', 'פרודקט': 'product', 'איכות הסביבה': 'environment', 'קיימות': 'environment',
+    'וטרינר': 'vet', 'רופא חיות': 'vet', 'רנטגנאי': 'radiographer', 'דימות': 'radiographer', 'מיילדת': 'midwife', 'שיננית': 'dentalhyg',
+    'מטפל באמנות': 'arttherapist', 'תרפיה באמנות': 'arttherapist', 'נטורופת': 'naturopath', 'רפלקסולוג': 'naturopath', 'רפואה משלימה': 'naturopath',
+    'יועצת': 'counselor', 'יועץ חינוכי': 'counselor', 'חינוך מיוחד': 'specialed', 'מרצה': 'lecturer', 'דוקטורט': 'lecturer', 'מדריך נוער': 'youthworker',
+    'רב': 'rabbi', 'רבנות': 'rabbi', 'דיין': 'rabbi', 'ר״מ': 'rabbi', 'מורה לנהיגה': 'drivinginstructor', 'מדריך טיולים': 'tourguide', 'ספרן': 'librarian',
+    'מורה לספורט': 'peteacher', 'פיזיקה': 'physicist', 'כימיה': 'chemist', 'גאולוגיה': 'geologist', 'מתמטיקה': 'mathematician', 'סטטיסטיקאי': 'mathematician',
+    'מהנדס כימיה': 'chemeng', 'הנדסה כימית': 'chemeng', 'אווירונאוטיקה': 'aero', 'חלל': 'aero', 'רובוטיקה': 'robotics', 'מכטרוניקה': 'robotics',
+    'משחקים': 'gamedev', 'מפתח משחקים': 'gamedev', 'איש it': 'itadmin', 'it': 'itadmin', 'הנדסאי': 'practeng', 'מודד': 'surveyor',
+    'עיצוב פנים': 'interior', 'אופנה': 'fashion', 'מעצב מוצר': 'industrial', 'עיצוב תעשייתי': 'industrial', 'צלם': 'photographer', 'צילום': 'photographer',
+    'שחקן': 'actor', 'זמר': 'musician', 'מוזיקאי': 'musician', 'מתורגמן': 'translator', 'חייל': 'careerofficer', 'מאבטח': 'police', 'מוזיקה': 'musician', 'מפיק מוזיקלי': 'musician', 'אנימציה': 'animator', 'יחסי ציבור': 'pr', 'דובר': 'pr',
+    'תרגום': 'translator', 'ספר': 'hairstylist', 'מספרה': 'hairstylist', 'קוסמטיקאית': 'cosmetician', 'מאפרת': 'cosmetician', 'איפור': 'cosmetician',
+    'אקטואריה': 'actuary', 'יועץ השקעות': 'investadvisor', 'יועץ פנסיוני': 'investadvisor', 'ביטוח': 'insurance', 'בנקאות': 'banker', 'בנק': 'banker',
+    'מתווך': 'realestate', 'נדלן': 'realestate', 'שמאי': 'appraiser', 'יזם': 'entrepreneur', 'עסק עצמאי': 'entrepreneur', 'סטארטאפ': 'entrepreneur',
+    'מזכירה': 'officemgr', 'מזכיר': 'officemgr', 'מנהלת משרד': 'officemgr', 'מנהל פרויקטים': 'projectmgr', 'שירות המדינה': 'publicadmin', 'מדיניות ציבורית': 'publicadmin',
+    'שגריר': 'diplomat', 'משרד החוץ': 'diplomat', 'שרברב': 'plumber', 'אינסטלציה': 'plumber', 'נגרות': 'carpenter', 'רתך': 'welder', 'מסגר': 'welder',
+    'סולארי': 'solar', 'סולאר': 'solar', 'cnc': 'cnc', 'חרט': 'cnc', 'טכנאי מטוסים': 'aircraftmech', 'טכנאי מחשבים': 'comptech', 'טכנאי סלולר': 'comptech',
+    'כבאי': 'firefighter', 'כיבוי אש': 'firefighter', 'קבע': 'careerofficer', 'קצין בצבא': 'careerofficer', 'צבא': 'careerofficer', 'נהג': 'driver',
+    'נהג משאית': 'driver', 'נהג אוטובוס': 'driver', 'בקר טיסה': 'atc', 'דיילת': 'flightattendant', 'דייל': 'flightattendant', 'אופה': 'baker', 'קונדיטורית': 'baker',
+    'מלונאות': 'hotelmgr', 'תיירות': 'hotelmgr', 'חקלאי': 'farmer', 'רפתן': 'farmer', 'אדריכל נוף': 'landscape', 'פקח': 'ranger', 'רשות הטבע והגנים': 'ranger',
   };
 
   const norm = (s) => String(s || '').toLowerCase().replace(/["'״׳`]/g, '').replace(/[()\-–/,.]/g, ' ')
@@ -693,7 +711,7 @@
     }).filter((x) => x.hits > 0).sort((x, y) => y.hits - x.hits);
     const full = scored.filter((x) => x.full);
     if (full.length === 1) return { match: full[0].p };
-    return { candidates: (full.length ? full : scored).slice(0, 5).map((x) => x.p) };
+    return { candidates: (full.length ? full : scored).slice(0, 8).map((x) => x.p) };
   }
   function verdictHTML(r, rec) {
     const rank = rec.all.findIndex((x) => x.id === r.id) + 1;
