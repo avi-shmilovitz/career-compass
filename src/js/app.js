@@ -143,6 +143,9 @@
     else if (view === 'quiz') renderQuiz();
     else if (view === 'report') renderReport();
     else if (view === 'catalog') renderCatalog();
+    const tl = document.querySelector('.top-link');
+    if (tl) tl.textContent = state.status === 'completed' ? '📊 ההתאמה שלי לכל המקצועות' : '📚 מאגר המקצועות';
+    if (view !== 'report' && fbObserver) { fbObserver.disconnect(); fbObserver = null; }
     window.scrollTo(0, 0);
   }
 
@@ -259,7 +262,7 @@
         <div class="hero-actions">
           ${inProgress ? '' : `<button class="btn btn-primary btn-lg" data-action="start">${completed ? 'מילוי חדש' : 'בואו נתחיל'} ←</button>`}
           ${completed ? '<button class="btn btn-primary btn-lg" data-action="view-report">📄 הצגת הדוח שלי</button>' : ''}
-          <button class="btn btn-secondary btn-lg" data-action="catalog">📚 כל ${D.PROFESSIONS.length} המקצועות</button>
+          <button class="btn btn-secondary btn-lg" data-action="catalog">${completed ? `📊 ההתאמה שלי לכל ${D.PROFESSIONS.length} המקצועות` : `📚 כל ${D.PROFESSIONS.length} המקצועות`}</button>
         </div>
       </section>
 
@@ -631,7 +634,8 @@
         <button class="btn btn-secondary" data-action="share-email">✉️ שליחה למייל</button>
         <button class="btn btn-whatsapp" data-action="share-whatsapp">💬 שליחה בוואטסאפ</button>
         <button class="btn btn-secondary" data-action="print">🖨️ הדפסה</button>
-        <button class="btn btn-secondary" data-action="catalog">📚 כל המקצועות</button>
+        <button class="btn btn-secondary" data-action="catalog">📊 ההתאמה שלי לכל ${D.PROFESSIONS.length} המקצועות</button>
+        <button class="btn btn-feedback" data-action="goto-feedback">💬 משוב והצעות</button>
         <button class="btn btn-ghost" data-action="edit">✏️ עריכת תשובות</button>
         <button class="btn btn-ghost" data-action="restart">↺ מילוי חדש</button>
       </div>
@@ -739,7 +743,9 @@
           <textarea id="fbFeatures" rows="3" maxlength="1000" placeholder="מה היית רוצה שהמערכת תדע לעשות?"></textarea>
           <button class="btn btn-primary" type="submit">שליחת משוב</button>
         </form>
-      </section>`;
+      </section>
+      <button class="fab-feedback no-print" data-action="goto-feedback" aria-label="מעבר לטופס המשוב">💬 <span class="fab-long">${state.feedbackSent ? 'עוד משוב?' : 'ספרו לנו מה דעתכם'}</span><span class="fab-short">משוב</span></button>`;
+    watchFeedbackPanel();
   }
 
   /* ---------- "check a profession I'm considering" ---------- */
@@ -883,6 +889,24 @@
     const el = document.getElementById(`chk-${p.id}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     toast(`נוספה בדיקת התאמה: ${p.title} – ${r.pct}%`);
+  }
+
+  let fbObserver = null;
+  // Hide the floating feedback button while the feedback form itself is on screen.
+  function watchFeedbackPanel() {
+    if (fbObserver) fbObserver.disconnect();
+    const panel = $('#feedbackPanel'); const fab = $('.fab-feedback');
+    if (!panel || !fab || !('IntersectionObserver' in window)) return;
+    fbObserver = new IntersectionObserver(([e]) => fab.classList.toggle('hidden', e.isIntersecting), { threshold: 0.15 });
+    fbObserver.observe(panel);
+  }
+
+  function gotoFeedback() {
+    const panel = $('#feedbackPanel');
+    if (!panel) return;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    panel.classList.add('flash');
+    setTimeout(() => panel.classList.remove('flash'), 1600);
   }
 
   function sendFeedback(form) {
@@ -1121,6 +1145,7 @@
       case 'close-modal': closeModal(); break;
       case 'whats-new': whatsNew(); break;
       case 'catalog': go('catalog'); break;
+      case 'goto-feedback': gotoFeedback(); break;
       case 'cat-filter': catalog.cat = el.dataset.cat; renderCatalogList(); break;
       case 'cat-short': catalog.short = !catalog.short; renderCatalogList(); break;
       case 'catalog-check': { const p = D.PROFESSIONS.find((x) => x.id === el.dataset.id); go('report'); if (p) analyseProfession(p); break; }

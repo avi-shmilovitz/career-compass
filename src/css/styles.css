@@ -289,7 +289,23 @@ button { font-family: inherit; }
 .cat-card details p { margin: 0; font-size: .9rem; }
 .cat-card .btn-sm { align-self: flex-start; font-size: .85rem; padding: 6px 12px; }
 
+/* feedback call-to-action (v2.5) */
+.btn-feedback { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.btn-feedback:hover { background: #fde68a; }
+.fab-feedback { position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 40; display: flex; align-items: center; gap: 6px;
+  background: #f59e0b; color: #fff; border: none; border-radius: 99px; padding: 12px 18px; font: inherit; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, .45); cursor: pointer; transition: opacity .25s, transform .25s; animation: fab-pop .5s ease-out 1.2s both; }
+.fab-feedback:hover { transform: translateY(-2px); }
+.fab-feedback .fab-short { display: none; }
+.fab-feedback.hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
+@keyframes fab-pop { from { opacity: 0; transform: translateY(30px) scale(.8); } to { opacity: 1; transform: none; } }
+#feedbackPanel.flash { box-shadow: 0 0 0 4px #f59e0b; transition: box-shadow .3s; }
+#feedbackPanel { scroll-margin-top: 140px; }
+
 @media (max-width: 720px) {
+  .fab-feedback { bottom: 14px; inset-inline-end: 14px; padding: 12px 14px; }
+  .fab-feedback .fab-long { display: none; }
+  .fab-feedback .fab-short { display: inline; }
   .top-link { font-size: .82rem; }
   .brand-text { font-size: 1rem; }
   .container { padding: 16px 12px 40px; }
