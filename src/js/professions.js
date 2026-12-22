@@ -1,4 +1,4 @@
-/* Israeli occupations knowledge base (120 occupations).
+/* Israeli occupations knowledge base (125 occupations).
    riasec: [R,I,A,S,E,C] 0-5 | big5 ideal: [O,C,E,A,S(emotional stability)] 1-5
    abil: required level 1-5 (missing = 1) | val: what the job offers 1-5 (missing = 3; salary is derived)
    salary: gross monthly NIS [entry],[mid 4-7y],[senior] – estimates based on public Israeli salary surveys 2024-2025
@@ -75,7 +75,10 @@
     idf: { name: 'צה״ל – מסלולי קבע, קורס קצינים ועתודה', region: 'all', url: G('צה״ל שירות קבע עתודה אקדמית') },
     atc: { name: 'רשות שדות התעופה – קורס פקחי טיסה', region: 'center', url: G('רשות שדות התעופה קורס פקחי טיסה') },
     airline: { name: 'חברות התעופה – קורסי דיילות', region: 'center', url: G('קורס דיילות אל על ישראייר ארקיע') },
-    nature: { name: 'רשות הטבע והגנים – דרושים', region: 'all', url: G('רשות הטבע והגנים דרושים פקח') },  };
+    nature: { name: 'רשות הטבע והגנים – דרושים', region: 'all', url:     G('רשות הטבע והגנים דרושים פקח') },
+    photoschool: { name: 'בתי ספר לצילום (קמרה אובסקורה, מנשר ועוד)', region: 'center', url: G('בית ספר לצילום קמרה אובסקורה מנשר') },
+    droneschool: { name: 'בתי ספר לרחפנים – רישיון מפעיל רת״א', region: 'all', url: G('קורס רחפנים רישיון רשות התעופה האזרחית') },
+      };
 
   const P = [
     {
@@ -1294,18 +1297,90 @@
       ],
     },
     {
-      id: 'photographer', title: 'צלם/ת', icon: '📷', cat: 'media', tags: ['media', 'design'],
-      desc: 'צילום אירועים, אופנה, מוצרים, עיתונות ואמנות – לרוב כעצמאי/ת.',
+      id: 'photographer', title: 'צלם/ת סטודיו, פורטרטים ואמנות', icon: '📷', cat: 'media', tags: ['media', 'design'],
+      desc: 'צילום פורטרטים, משפחות, ילדים וצילום אמנותי – בסטודיו או בלוקיישן, לרוב כעצמאי/ת.',
       tasks: ['צילום בסטודיו ובשטח', 'עיבוד ועריכת תמונות', 'ניהול לקוחות ותמחור', 'בניית תיק עבודות ונוכחות ברשת'],
       riasec: [3, 1, 5, 2, 3, 2], big5: [5, 3, 3, 3, 3],
       abil: { creative: 5, tech: 3, spatial: 4, people: 3 },
       val: { stability: 1, helping: 1, impact: 2, learning: 3, creativity: 5, autonomy: 5, prestige: 2, balance: 2, team: 2, variety: 5, remote: 2, leadership: 1 },
       salary: [[6000, 9000], [9000, 14000], [14000, 25000]], demand: 2, ai: 4,
-      outlook: 'תחום תחרותי וההכנסה תלויה בנישה (חתונות, מוצרים, מסחרי); AI משנה את צילום המוצרים והסטוק.',
+      outlook: 'תחום תחרותי; ההכנסה תלויה במוניטין, בהמלצות ובנוכחות ברשתות. צילום אמנותי מתפרנס לרוב בשילוב הוראה או צילום מסחרי.',
       study: { years: 1, type: 'either', math: 0, psych: 'none' }, env: 'mixed', shifts: true,
       paths: [
         { name: 'B.F.A / B.Des צילום', years: '4', inst: ['bezalel', 'hac'], req: 'תיק עבודות' },
-        { name: 'קורס צילום מקצועי', years: '0.5–1', inst: ['bootcamp'], req: 'ללא דרישות מוקדמות' },
+        { name: 'קורס צילום מקצועי', years: '0.5–1', inst: ['photoschool', 'bootcamp'], req: 'ללא דרישות מוקדמות' },
+      ],
+    },
+    {
+      id: 'eventphoto', title: 'צלם/ת אירועים וחתונות', icon: '💍', cat: 'media', tags: ['media', 'design', 'social'],
+      desc: 'צילום חתונות, בר/בת מצווה, בריתות ואירועי חברה – סטילס ולעיתים גם וידאו.',
+      tasks: ['פגישות היכרות ותיאום עם זוגות ולקוחות', 'צילום באירוע תחת לחץ זמן', 'עריכה ובחירת תמונות', 'הפקת אלבומים ומסירה ללקוח'],
+      riasec: [3, 1, 4, 4, 4, 2], big5: [4, 4, 4, 4, 4],
+      abil: { creative: 4, people: 5, tech: 3, physical: 3, detail: 4 },
+      val: { stability: 2, helping: 3, impact: 2, learning: 2, creativity: 4, autonomy: 5, prestige: 2, balance: 1, team: 3, variety: 4, remote: 2, leadership: 2 },
+      salary: [[6000, 10000], [10000, 18000], [18000, 35000]], demand: 3, ai: 2,
+      outlook: 'ביקוש יציב לאורך כל השנה (עונתיות בקיץ); ההכנסה גבוהה למי שבונה מוניטין ורשת המלצות. עבודה בערבים ובסופי שבוע.',
+      study: { years: 0.5, type: 'practical', math: 0, psych: 'none' }, env: 'field', shifts: true,
+      paths: [
+        { name: 'קורס צילום אירועים מקצועי + התנסות כעוזר/ת צלם', years: '0.5–1', inst: ['photoschool', 'bootcamp'], req: 'ללא דרישות מוקדמות' },
+      ],
+    },
+    {
+      id: 'commercialphoto', title: 'צלם/ת מסחרי/ת – מוצרים, אוכל ואופנה', icon: '🛍️', cat: 'media', tags: ['media', 'design', 'business'],
+      desc: 'צילום לפרסום, לקטלוגים, לחנויות אונליין ולמותגים – מוצרים, אוכל, אופנה ואדריכלות.',
+      tasks: ['תכנון הפקות צילום מול לקוחות וסוכנויות', 'תאורת סטודיו וסטיילינג', 'עיבוד תמונה מתקדם (Photoshop / Lightroom)', 'עבודה עם מעצבים, סטייליסטים ודוגמנים'],
+      riasec: [3, 2, 5, 1, 4, 3], big5: [5, 4, 3, 3, 4],
+      abil: { creative: 5, tech: 4, detail: 5, spatial: 4 },
+      val: { stability: 2, helping: 1, impact: 2, learning: 3, creativity: 5, autonomy: 4, prestige: 3, balance: 3, team: 3, variety: 4, remote: 2, leadership: 2 },
+      salary: [[7000, 10000], [11000, 18000], [18000, 30000]], demand: 3, ai: 4,
+      outlook: 'מסחר אונליין מגדיל את הביקוש לתוכן חזותי, אך כלי AI מחליפים חלק מצילומי המוצר הפשוטים. צילום אוכל, אופנה והפקות מורכבות נשארים מבוקשים.',
+      study: { years: 1, type: 'either', math: 0, psych: 'none' }, env: 'mixed', shifts: false,
+      paths: [
+        { name: 'לימודי צילום מקצועי (סטודיו ותאורה)', years: '1–2', inst: ['photoschool', 'hac'], req: 'ללא דרישות מוקדמות' },
+        { name: 'B.F.A / B.Des צילום', years: '4', inst: ['bezalel', 'hac', 'shenkar'], req: 'תיק עבודות' },
+      ],
+    },
+    {
+      id: 'photojournalist', title: 'צלם/ת עיתונות ותיעוד', icon: '📰', cat: 'media', tags: ['media', 'social', 'security'],
+      desc: 'תיעוד חדשות, ספורט, אירועים ביטחוניים ופוליטיים לעיתונות, לאתרי חדשות ולסוכנויות.',
+      tasks: ['הגעה מהירה לאירועים בשטח', 'צילום בתנאי לחץ וסכנה', 'שידור תמונות בזמן אמת למערכת', 'עבודה לצד כתבים ועורכים'],
+      riasec: [4, 3, 4, 2, 3, 1], big5: [5, 3, 4, 3, 5],
+      abil: { creative: 4, physical: 4, tech: 3, people: 3 },
+      val: { stability: 1, helping: 2, impact: 5, learning: 4, creativity: 4, autonomy: 4, prestige: 3, balance: 1, team: 3, variety: 5, remote: 1, leadership: 1 },
+      salary: [[6500, 9000], [9000, 14000], [14000, 22000]], demand: 2, ai: 2,
+      outlook: 'מעט משרות קבועות ורוב העבודה כפרילנס לסוכנויות; מתאים לבעלי תשוקה לתיעוד ונכונות לעבוד בשטח ובשעות לא שגרתיות.',
+      study: { years: 1, type: 'either', math: 0, psych: 'none' }, env: 'field', shifts: true,
+      paths: [
+        { name: 'לימודי צילום + עיתונות / תקשורת', years: '1–3', inst: ['photoschool', 'koteret', 'sapir'], req: 'תיק עבודות' },
+      ],
+    },
+    {
+      id: 'cinematographer', title: 'צלם/ת וידאו, קולנוע וטלוויזיה', icon: '🎥', cat: 'media', tags: ['media', 'design', 'tech'],
+      desc: 'צילום סרטים, סדרות, פרסומות, קליפים ותוכן לרשתות – מצלם/ת שטח ועד מנהל/ת צילום (DOP).',
+      tasks: ['עבודה עם מצלמות קולנוע ותאורה', 'תכנון שוטים עם הבמאי/ת', 'צילום בלוקיישנים ובאולפן', 'ניהול צוות צילום ותאורה'],
+      riasec: [4, 2, 5, 2, 3, 2], big5: [5, 4, 3, 3, 4],
+      abil: { creative: 5, tech: 5, spatial: 4, physical: 3 },
+      val: { stability: 2, helping: 1, impact: 3, learning: 4, creativity: 5, autonomy: 3, prestige: 4, balance: 1, team: 5, variety: 5, remote: 1, leadership: 3 },
+      salary: [[7000, 10000], [12000, 20000], [20000, 40000]], demand: 3, ai: 3,
+      outlook: 'ביקוש גובר לתוכן וידאו; הקריירה נבנית דרך עבודה כעוזר/ת צלם ותיק עבודות. ימי צילום ארוכים והכנסה פרויקטלית.',
+      study: { years: 2, type: 'either', math: 0, psych: 'none' }, env: 'field', shifts: true,
+      paths: [
+        { name: 'B.F.A קולנוע וטלוויזיה – מגמת צילום', years: '3–4', inst: ['tau', 'samspiegel', 'sapir', 'hac'], req: 'תיק עבודות וראיון' },
+        { name: 'קורס צילום וידאו מקצועי', years: '0.5–1', inst: ['photoschool', 'bootcamp'], req: 'ללא דרישות מוקדמות' },
+      ],
+    },
+    {
+      id: 'dronephoto', title: 'צלם/ת ומפעיל/ת רחפנים', icon: '🚁', cat: 'media', tags: ['media', 'tech', 'construction'],
+      desc: 'צילום אווירי לנדל״ן, לאירועים ולהפקות, וגם מיפוי, פיקוח ובדיקות תשתית בעזרת רחפנים.',
+      tasks: ['תכנון טיסות ובדיקת אישורים', 'צילום אווירי וידאו וסטילס', 'מיפוי ופוטוגרמטריה', 'עיבוד נתונים ותמונות'],
+      riasec: [5, 3, 3, 1, 3, 3], big5: [4, 4, 3, 3, 4],
+      abil: { tech: 5, spatial: 5, detail: 4, creative: 3 },
+      val: { stability: 2, helping: 1, impact: 2, learning: 4, creativity: 3, autonomy: 5, prestige: 2, balance: 3, team: 2, variety: 4, remote: 1, leadership: 1 },
+      salary: [[8000, 11000], [11000, 17000], [17000, 28000]], demand: 3, ai: 2,
+      outlook: 'תחום צומח בנדל״ן, בבנייה, בחקלאות ובביטחון; נדרש רישיון מפעיל רחפן מרשות התעופה האזרחית. שילוב עם מדידות ומיפוי מגדיל הכנסה.',
+      study: { years: 0.3, type: 'practical', math: 3, psych: 'none' }, env: 'field', shifts: false,
+      paths: [
+        { name: 'קורס רחפנים + רישיון מפעיל (רת״א)', years: '0.2–0.5', inst: ['droneschool'], req: 'גיל 18+, מבחן תאוריה ומעשי' },
       ],
     },
     {

@@ -744,7 +744,7 @@
 
   /* ---------- "check a profession I'm considering" ---------- */
   const ALIASES = {
-    'מתכנת': 'software', 'תכנות': 'software', 'הייטק': 'software', 'מפתח': 'software', 'רופא': 'physician', 'רפואה': 'physician',
+    'מתכנת': 'software', 'מתכנתת': 'software', 'תכנות': 'software', 'הייטק': 'software', 'מפתח': 'software', 'רופא': 'physician', 'רפואה': 'physician',
     'אחות': 'nurse', 'אח': 'nurse', 'סיעוד': 'nurse', 'מורה': 'teacher', 'הוראה': 'teacher', 'גננת': 'earlyed', 'גנן': 'earlyed',
     'פסיכולוג': 'psychologist', 'עורך דין': 'lawyer', 'עוד': 'lawyer', 'משפטים': 'lawyer', 'רואה חשבון': 'cpa', 'ראיית חשבון': 'cpa',
     'סייבר': 'cyber', 'אבטחת מידע': 'cyber', 'האקר': 'cyber', 'דאטה': 'datasci', 'דאטה סיינטיסט': 'datasci', 'בינה מלאכותית': 'ai',
@@ -767,7 +767,7 @@
     'מורה לספורט': 'peteacher', 'פיזיקה': 'physicist', 'כימיה': 'chemist', 'גאולוגיה': 'geologist', 'מתמטיקה': 'mathematician', 'סטטיסטיקאי': 'mathematician',
     'מהנדס כימיה': 'chemeng', 'הנדסה כימית': 'chemeng', 'אווירונאוטיקה': 'aero', 'חלל': 'aero', 'רובוטיקה': 'robotics', 'מכטרוניקה': 'robotics',
     'משחקים': 'gamedev', 'מפתח משחקים': 'gamedev', 'איש it': 'itadmin', 'it': 'itadmin', 'הנדסאי': 'practeng', 'מודד': 'surveyor',
-    'עיצוב פנים': 'interior', 'אופנה': 'fashion', 'מעצב מוצר': 'industrial', 'עיצוב תעשייתי': 'industrial', 'צלם': 'photographer', 'צילום': 'photographer',
+    'עיצוב פנים': 'interior', 'אופנה': 'fashion', 'מעצב מוצר': 'industrial', 'עיצוב תעשייתי': 'industrial', 'צלם חתונות': 'eventphoto', 'צלם אירועים': 'eventphoto', 'צלם מוצרים': 'commercialphoto', 'צילום מוצרים': 'commercialphoto', 'צלם אופנה': 'commercialphoto', 'צלם אוכל': 'commercialphoto', 'צלם מסחרי': 'commercialphoto', 'צלם עיתונות': 'photojournalist', 'צלם חדשות': 'photojournalist', 'צלם וידאו': 'cinematographer', 'צלם קולנוע': 'cinematographer', 'צלם טלוויזיה': 'cinematographer', 'מנהל צילום': 'cinematographer', 'רחפן': 'dronephoto', 'רחפנים': 'dronephoto', 'צלם רחפנים': 'dronephoto', 'צלם פורטרטים': 'photographer', 'צלם סטודיו': 'photographer',
     'שחקן': 'actor', 'זמר': 'musician', 'מוזיקאי': 'musician', 'מתורגמן': 'translator', 'חייל': 'careerofficer', 'מאבטח': 'police', 'מוזיקה': 'musician', 'מפיק מוזיקלי': 'musician', 'אנימציה': 'animator', 'יחסי ציבור': 'pr', 'דובר': 'pr',
     'תרגום': 'translator', 'ספר': 'hairstylist', 'מספרה': 'hairstylist', 'קוסמטיקאית': 'cosmetician', 'מאפרת': 'cosmetician', 'איפור': 'cosmetician',
     'אקטואריה': 'actuary', 'יועץ השקעות': 'investadvisor', 'יועץ פנסיוני': 'investadvisor', 'ביטוח': 'insurance', 'בנקאות': 'banker', 'בנק': 'banker',
@@ -780,7 +780,8 @@
     'מלונאות': 'hotelmgr', 'תיירות': 'hotelmgr', 'חקלאי': 'farmer', 'רפתן': 'farmer', 'אדריכל נוף': 'landscape', 'פקח': 'ranger', 'רשות הטבע והגנים': 'ranger',
   };
 
-  const norm = (s) => String(s || '').toLowerCase().replace(/["'״׳`]/g, '').replace(/[()\-–/,.]/g, ' ')
+  const FINALS = { 'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ' };
+  const norm = (s) => String(s || '').toLowerCase().replace(/[םןץףך]/g, (c) => FINALS[c]).replace(/["'״׳`]/g, '').replace(/[()\-–/,.]/g, ' ')
     .split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ית|ות|ים|ה|ת)$/, '') : w)).join(' ');
 
   // Words match when equal, or when one is a prefix of the other (e.g. "מהנדס" ~ "מהנדסת"), ignoring tiny fragments.
@@ -799,6 +800,8 @@
     if (!nq) return { candidates: [] };
     const alias = Object.keys(ALIASES).find((a) => norm(a) === nq);
     if (alias) return { match: P.find((p) => p.id === ALIASES[alias]) };
+    const GENERIC = { [norm('צילום')]: norm('צלם') };
+    if (GENERIC[nq]) return findProfession(GENERIC[nq]);
     const same = P.find((p) => norm(p.title) === nq);
     if (same) return { match: same };
 
