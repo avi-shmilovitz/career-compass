@@ -274,7 +274,35 @@ button { font-family: inherit; }
 .pdf-mode .no-print { display: none !important; }
 .remove-check { margin-inline-start: auto; align-self: flex-start; font-size: .85rem; padding: 4px 10px; }
 
+/* professions catalog (v2.3) */
+.top-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.top-link:hover { text-decoration: underline; }
+.cat-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cat-top h1 { margin: 0; }
+.cat-controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
+.cat-controls input { flex: 1 1 240px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.cat-controls select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cat-chips .chip { padding: 6px 12px; font-size: .88rem; }
+.chip-alt { border-style: dashed; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
+.cat-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.cat-card .note { margin: 0; }
+.cat-head { display: flex; gap: 10px; align-items: center; }
+.cat-head .ico { font-size: 1.8rem; }
+.cat-head .grow { flex: 1; }
+.cat-head h3 { margin: 0; font-size: 1.05rem; }
+.cat-label { font-size: .78rem; color: var(--primary-600); background: var(--primary-50); border-radius: 99px; padding: 2px 8px; }
+.cat-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; color: var(--muted); }
+.cat-card details summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: .9rem; }
+.cat-card details h4 { margin: 10px 0 4px; font-size: .92rem; }
+.cat-card details ul { margin: 0; padding-inline-start: 18px; font-size: .9rem; }
+.cat-card details p { margin: 0; font-size: .9rem; }
+.cat-card .btn-sm { align-self: flex-start; font-size: .85rem; padding: 6px 12px; }
+
 @media (max-width: 720px) {
+  .top-link { font-size: .82rem; }
+  .brand-text { font-size: 1rem; }
   .container { padding: 16px 12px 40px; }
   .likert button { font-size: .7rem; padding: 8px 2px; }
   .options.scenario { grid-template-columns: 1fr; }
@@ -306,6 +334,7 @@ button { font-family: inherit; }
         <span class="brand-text">הכוונה תעסוקתית – המצפן של אבא</span>
       </a>
       <span class="save-indicator" id="saveIndicator" aria-live="polite"></span>
+      <a class="top-link no-print" href="#" data-action="catalog">📚 מאגר המקצועות</a>
     </div>
   </header>
 
@@ -742,8 +771,13 @@ window.CAREER_CONFIG = {
   <script>
 /* App version and release notes (newest first). Bump `current` and add a note for every deploy. */
 window.CAREER_VERSION = {
-  current: '2.2',
+  current: '2.3',
   notes: [
+    { v: '2.3', date: '22.12.2026', items: [
+      'מאגר המקצועות: עיון בכל 120 המקצועות עם סינון לפי קטגוריה, חיפוש, מיון (שכר, ביקוש, משך לימודים) ואחוז ההתאמה האישי',
+      'שיפור גיוון ההמלצות: פחות מקצועות כמעט זהים מאותו תחום (למשל מורה / חינוך מיוחד / גננת) באותה רשימה',
+      'כיול נתוני המקצוע גננת/גנן שהיו מוערכים ביתר, ומשקל מעט נמוך יותר לנתוני שוק העבודה ביחס לתחומי העניין',
+    ] },
     { v: '2.2', date: '14.12.2026', items: [
       'מאגר המקצועות הורחב מ־51 ל־120 מקצועות – כולל בריאות, חינוך, מדע, הנדסה, אמנויות, עסקים, מקצועות מעשיים, ביטחון, תעופה, קולינריה וטבע',
       'זיהוי טוב יותר של שמות מקצועות בבדיקת ההתאמה (כ־200 כינויים נפוצים)',
@@ -1498,7 +1532,7 @@ window.CAREER_VERSION = {
       tasks: ['תכנון פעילויות חינוכיות', 'ניהול גן וצוות', 'מעקב התפתחותי', 'עבודה עם הורים'],
       riasec: [2, 1, 4, 5, 3, 3], big5: [4, 4, 4, 5, 4],
       abil: { people: 5, creative: 4, verbal: 3, leadership: 3, physical: 3 },
-      val: { stability: 5, helping: 5, impact: 4, learning: 2, creativity: 4, autonomy: 4, prestige: 2, balance: 4, team: 4, variety: 4, remote: 1, leadership: 4 },
+      val: { stability: 5, helping: 5, impact: 4, learning: 2, creativity: 4, autonomy: 3, prestige: 2, balance: 4, team: 4, variety: 3, remote: 1, leadership: 3 },
       salary: [[8500, 10500], [11000, 14000], [14000, 19000]], demand: 5, ai: 1,
       outlook: 'מחסור גדול בגננות ובגננים – השמה כמעט מיידית בסיום הלימודים.',
       study: { years: 4, type: 'academic', math: 3, psych: 'low' }, env: 'clinic', shifts: false,
@@ -2881,7 +2915,7 @@ window.CAREER_VERSION = {
   const ABIL_KEYS = ['math', 'verbal', 'english', 'tech', 'spatial', 'people', 'creative', 'detail', 'physical', 'leadership'];
   const VALUE_KEYS = ['salary', 'stability', 'helping', 'impact', 'learning', 'creativity', 'autonomy', 'prestige', 'balance', 'team', 'variety', 'remote', 'leadership'];
 
-  const WEIGHTS = { riasec: 0.30, abilities: 0.17, values: 0.17, personality: 0.10, areas: 0.12, market: 0.14 };
+  const WEIGHTS = { riasec: 0.32, abilities: 0.18, values: 0.17, personality: 0.10, areas: 0.12, market: 0.11 };
 
   const TYPE_INFO = {
     R: { name: 'מעשי/ת (Realistic)', short: 'מעשי', desc: 'אוהב/ת לעבוד עם הידיים, כלים, מכונות וטבע; מעדיף/ה תוצאות מוחשיות על פני דיבורים.' },
@@ -3208,7 +3242,7 @@ window.CAREER_VERSION = {
   // so a clearly stronger match still wins over a weak "diverse" one.
   function recommend(profile, professions, opts = {}) {
     const n = opts.top || 6;
-    const penalty = opts.diversityPenalty ?? 0.035;
+    const penalty = opts.diversityPenalty ?? 0.06;
     const all = professions.map((p) => scoreProfession(profile, p)).sort((a, b) => b.final - a.final);
     const pool = all.slice(); const top = []; const catCount = {};
     while (top.length < n && pool.length) {
@@ -3380,7 +3414,104 @@ window.CAREER_VERSION = {
     if (view === 'welcome') renderWelcome();
     else if (view === 'quiz') renderQuiz();
     else if (view === 'report') renderReport();
+    else if (view === 'catalog') renderCatalog();
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- professions catalog ---------- */
+  const CAT_NAMES = {
+    tech: 'הייטק ותוכנה', engineering: 'הנדסה', design: 'עיצוב ואדריכלות', health: 'רפואה ובריאות', psychology: 'פסיכולוגיה וטיפול',
+    social: 'חברה וקהילה', education: 'חינוך והוראה', science: 'מדע ומחקר', finance: 'כלכלה ופיננסים', law: 'משפטים',
+    business: 'עסקים וניהול', media: 'תקשורת, אמנות ותוכן', trades: 'מקצועות מעשיים', beauty: 'יופי וטיפוח',
+    food: 'קולינריה ואירוח', transport: 'תעופה ותחבורה', security: 'ביטחון והצלה', sports: 'ספורט', nature: 'טבע וחקלאות',
+  };
+  const STUDY_TXT = { academic: 'תואר אקדמי', practical: 'הכשרה מעשית', either: 'אקדמי או מעשי' };
+  const catalog = { cat: 'all', q: '', sort: 'fit', short: false, sortChosen: false };
+
+  function catalogItems() {
+    const fit = state.status === 'completed' ? Object.fromEntries((lastResult || computeResult()).rec.all.map((r) => [r.id, r.pct])) : null;
+    const nq = norm(catalog.q);
+    let items = D.PROFESSIONS.filter((p) => (catalog.cat === 'all' || p.cat === catalog.cat)
+      && (!catalog.short || p.study.years <= 1)
+      && (!nq || norm(`${p.title} ${p.desc} ${CAT_NAMES[p.cat] || ''}`).includes(nq)));
+    const sort = catalog.sort === 'fit' && !fit ? 'name' : catalog.sort;
+    const mid = (p) => (p.salary[1][0] + p.salary[1][1]) / 2;
+    const cmp = {
+      fit: (a, b) => fit[b.id] - fit[a.id],
+      name: (a, b) => a.title.localeCompare(b.title, 'he'),
+      salary: (a, b) => mid(b) - mid(a),
+      demand: (a, b) => b.demand - a.demand || mid(b) - mid(a),
+      years: (a, b) => a.study.years - b.study.years,
+    }[sort];
+    items = items.slice().sort(cmp);
+    return { items, fit };
+  }
+
+  function catalogCardHTML(p, fit) {
+    const yrs = p.study.years ? E.fmtYears(p.study.years) : 'ללא לימודים פורמליים';
+    return `<article class="cat-card">
+      <div class="cat-head">
+        <span class="ico">${p.icon}</span>
+        <div class="grow"><h3>${esc(p.title)}</h3><span class="cat-label">${esc(CAT_NAMES[p.cat] || p.cat)}</span></div>
+        ${fit ? `<span class="pct-chip" title="ההתאמה שלך">${fit[p.id]}%</span>` : ''}
+      </div>
+      <p class="note">${esc(p.desc)}</p>
+      <div class="cat-facts">
+        <span>💰 התחלתי ${range(p.salary[0])}</span><span>📈 בכיר/ה ${range(p.salary[2])}</span>
+        <span>🔥 ביקוש ${DEMAND_TXT[p.demand]}</span><span>🎓 ${STUDY_TXT[p.study.type]} · ${yrs}</span>
+      </div>
+      <details>
+        <summary>פרטים נוספים</summary>
+        <h4>מה עושים ביום־יום</h4><ul>${p.tasks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <h4>תחזית</h4><p>${esc(p.outlook)}</p>
+        <h4>איך לומדים</h4><ul>${p.paths.map((x) => `<li><b>${esc(x.name)}</b> (${esc(x.years)} שנים) – ${x.inst.map((k) => esc(D.INSTITUTIONS[k].name)).join(', ')}. <span class="note">${esc(x.req)}</span></li>`).join('')}</ul>
+        <div class="note">חשיפה לאוטומציה ו־AI: ${AI_TXT[p.ai]}${p.shifts ? ' · כולל משמרות' : ''}</div>
+      </details>
+      ${fit ? `<button class="btn btn-secondary btn-sm" data-action="catalog-check" data-id="${p.id}">🔎 ניתוח התאמה מלא בדוח שלי</button>` : ''}
+    </article>`;
+  }
+
+  function renderCatalogList() {
+    const { items, fit } = catalogItems();
+    $('#catCount').textContent = `${items.length} מקצועות`;
+    $('#catList').innerHTML = items.length ? items.map((p) => catalogCardHTML(p, fit)).join('')
+      : '<p class="note">לא נמצאו מקצועות. נסו חיפוש אחר או קטגוריה אחרת.</p>';
+    $$('[data-action="cat-filter"]').forEach((b) => b.classList.toggle('sel', b.dataset.cat === catalog.cat));
+    $$('[data-action="cat-short"]').forEach((b) => b.classList.toggle('sel', catalog.short));
+  }
+
+  function renderCatalog() {
+    const completed = state.status === 'completed';
+    if (!catalog.sortChosen) catalog.sort = completed ? 'fit' : 'name';
+    const counts = {};
+    D.PROFESSIONS.forEach((p) => { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+    const cats = Object.keys(CAT_NAMES).filter((c) => counts[c]);
+    app.innerHTML = `
+      <section class="catalog">
+        <div class="cat-top">
+          <h1>📚 מאגר המקצועות</h1>
+          <button class="btn btn-ghost" data-action="${completed ? 'view-report' : 'home'}">${completed ? '← חזרה לדוח' : '← חזרה'}</button>
+        </div>
+        <p class="note">כל ${D.PROFESSIONS.length} המקצועות שהמערכת מכירה, עם שכר, ביקוש ומסלולי לימוד.${completed ? ' האחוז בכל כרטיס הוא ההתאמה האישית שלך.' : ' אחרי מילוי השאלון יוצג כאן גם אחוז ההתאמה האישי שלך לכל מקצוע.'}</p>
+        <div class="cat-controls">
+          <input type="search" id="catSearch" placeholder="חיפוש מקצוע…" value="${esc(catalog.q)}" />
+          <select id="catSort" aria-label="מיון">
+            ${completed ? `<option value="fit" ${catalog.sort === 'fit' ? 'selected' : ''}>לפי ההתאמה שלי</option>` : ''}
+            <option value="name" ${catalog.sort === 'name' ? 'selected' : ''}>לפי שם (א–ת)</option>
+            <option value="salary" ${catalog.sort === 'salary' ? 'selected' : ''}>לפי שכר</option>
+            <option value="demand" ${catalog.sort === 'demand' ? 'selected' : ''}>לפי ביקוש</option>
+            <option value="years" ${catalog.sort === 'years' ? 'selected' : ''}>לפי משך לימודים</option>
+          </select>
+        </div>
+        <div class="cat-chips">
+          <button class="chip" data-action="cat-filter" data-cat="all">הכול (${D.PROFESSIONS.length})</button>
+          ${cats.map((c) => `<button class="chip" data-action="cat-filter" data-cat="${c}">${esc(CAT_NAMES[c])} (${counts[c]})</button>`).join('')}
+          <button class="chip chip-alt" data-action="cat-short">⚡ לימודים עד שנה</button>
+        </div>
+        <div class="note" id="catCount"></div>
+        <div class="cat-grid" id="catList"></div>
+      </section>`;
+    renderCatalogList();
   }
 
   /* ---------- welcome ---------- */
@@ -3400,6 +3531,7 @@ window.CAREER_VERSION = {
         <div class="hero-actions">
           ${inProgress ? '' : `<button class="btn btn-primary btn-lg" data-action="start">${completed ? 'מילוי חדש' : 'בואו נתחיל'} ←</button>`}
           ${completed ? '<button class="btn btn-primary btn-lg" data-action="view-report">📄 הצגת הדוח שלי</button>' : ''}
+          <button class="btn btn-secondary btn-lg" data-action="catalog">📚 כל ${D.PROFESSIONS.length} המקצועות</button>
         </div>
       </section>
 
@@ -3771,6 +3903,7 @@ window.CAREER_VERSION = {
         <button class="btn btn-secondary" data-action="share-email">✉️ שליחה למייל</button>
         <button class="btn btn-whatsapp" data-action="share-whatsapp">💬 שליחה בוואטסאפ</button>
         <button class="btn btn-secondary" data-action="print">🖨️ הדפסה</button>
+        <button class="btn btn-secondary" data-action="catalog">📚 כל המקצועות</button>
         <button class="btn btn-ghost" data-action="edit">✏️ עריכת תשובות</button>
         <button class="btn btn-ghost" data-action="restart">↺ מילוי חדש</button>
       </div>
@@ -4256,6 +4389,10 @@ window.CAREER_VERSION = {
       case 'send-whatsapp': sendWhatsApp(el); break;
       case 'close-modal': closeModal(); break;
       case 'whats-new': whatsNew(); break;
+      case 'catalog': go('catalog'); break;
+      case 'cat-filter': catalog.cat = el.dataset.cat; renderCatalogList(); break;
+      case 'cat-short': catalog.short = !catalog.short; renderCatalogList(); break;
+      case 'catalog-check': { const p = D.PROFESSIONS.find((x) => x.id === el.dataset.id); go('report'); if (p) analyseProfession(p); break; }
       case 'check-pick': { const p = D.PROFESSIONS.find((x) => x.id === el.dataset.id); if (p) analyseProfession(p); break; }
       case 'check-none': notInDb(pendingQuery); break;
       case 'remove-check': state.checked = (state.checked || []).filter((id) => id !== el.dataset.id); save(true); renderReport(); { const cp = $('#checkPanel'); if (cp) cp.scrollIntoView({ block: 'center' }); } break;
@@ -4265,6 +4402,7 @@ window.CAREER_VERSION = {
 
   document.addEventListener('input', (ev) => {
     const t = ev.target;
+    if (t.id === 'catSearch') { catalog.q = t.value; renderCatalogList(); return; }
     if (t.matches('input[data-q]')) {
       state.answers[t.dataset.q] = t.value;
       const card = t.closest('.q');
@@ -4273,6 +4411,10 @@ window.CAREER_VERSION = {
       save();
       refreshProgress();
     }
+  });
+
+  document.addEventListener('change', (ev) => {
+    if (ev.target.id === 'catSort') { catalog.sort = ev.target.value; catalog.sortChosen = true; renderCatalogList(); }
   });
 
   document.addEventListener('keydown', (ev) => {

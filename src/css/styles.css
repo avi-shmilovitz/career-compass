@@ -263,7 +263,35 @@ button { font-family: inherit; }
 .pdf-mode .no-print { display: none !important; }
 .remove-check { margin-inline-start: auto; align-self: flex-start; font-size: .85rem; padding: 4px 10px; }
 
+/* professions catalog (v2.3) */
+.top-link { color: var(--primary); text-decoration: none; font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.top-link:hover { text-decoration: underline; }
+.cat-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cat-top h1 { margin: 0; }
+.cat-controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
+.cat-controls input { flex: 1 1 240px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.cat-controls select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cat-chips .chip { padding: 6px 12px; font-size: .88rem; }
+.chip-alt { border-style: dashed; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
+.cat-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.cat-card .note { margin: 0; }
+.cat-head { display: flex; gap: 10px; align-items: center; }
+.cat-head .ico { font-size: 1.8rem; }
+.cat-head .grow { flex: 1; }
+.cat-head h3 { margin: 0; font-size: 1.05rem; }
+.cat-label { font-size: .78rem; color: var(--primary-600); background: var(--primary-50); border-radius: 99px; padding: 2px 8px; }
+.cat-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; color: var(--muted); }
+.cat-card details summary { cursor: pointer; color: var(--primary); font-weight: 600; font-size: .9rem; }
+.cat-card details h4 { margin: 10px 0 4px; font-size: .92rem; }
+.cat-card details ul { margin: 0; padding-inline-start: 18px; font-size: .9rem; }
+.cat-card details p { margin: 0; font-size: .9rem; }
+.cat-card .btn-sm { align-self: flex-start; font-size: .85rem; padding: 6px 12px; }
+
 @media (max-width: 720px) {
+  .top-link { font-size: .82rem; }
+  .brand-text { font-size: 1rem; }
   .container { padding: 16px 12px 40px; }
   .likert button { font-size: .7rem; padding: 8px 2px; }
   .options.scenario { grid-template-columns: 1fr; }

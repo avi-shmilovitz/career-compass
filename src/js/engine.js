@@ -7,7 +7,7 @@
   const ABIL_KEYS = ['math', 'verbal', 'english', 'tech', 'spatial', 'people', 'creative', 'detail', 'physical', 'leadership'];
   const VALUE_KEYS = ['salary', 'stability', 'helping', 'impact', 'learning', 'creativity', 'autonomy', 'prestige', 'balance', 'team', 'variety', 'remote', 'leadership'];
 
-  const WEIGHTS = { riasec: 0.30, abilities: 0.17, values: 0.17, personality: 0.10, areas: 0.12, market: 0.14 };
+  const WEIGHTS = { riasec: 0.32, abilities: 0.18, values: 0.17, personality: 0.10, areas: 0.12, market: 0.11 };
 
   const TYPE_INFO = {
     R: { name: 'מעשי/ת (Realistic)', short: 'מעשי', desc: 'אוהב/ת לעבוד עם הידיים, כלים, מכונות וטבע; מעדיף/ה תוצאות מוחשיות על פני דיבורים.' },
@@ -334,7 +334,7 @@
   // so a clearly stronger match still wins over a weak "diverse" one.
   function recommend(profile, professions, opts = {}) {
     const n = opts.top || 6;
-    const penalty = opts.diversityPenalty ?? 0.035;
+    const penalty = opts.diversityPenalty ?? 0.06;
     const all = professions.map((p) => scoreProfession(profile, p)).sort((a, b) => b.final - a.final);
     const pool = all.slice(); const top = []; const catCount = {};
     while (top.length < n && pool.length) {

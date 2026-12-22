@@ -459,7 +459,7 @@
       tasks: ['תכנון פעילויות חינוכיות', 'ניהול גן וצוות', 'מעקב התפתחותי', 'עבודה עם הורים'],
       riasec: [2, 1, 4, 5, 3, 3], big5: [4, 4, 4, 5, 4],
       abil: { people: 5, creative: 4, verbal: 3, leadership: 3, physical: 3 },
-      val: { stability: 5, helping: 5, impact: 4, learning: 2, creativity: 4, autonomy: 4, prestige: 2, balance: 4, team: 4, variety: 4, remote: 1, leadership: 4 },
+      val: { stability: 5, helping: 5, impact: 4, learning: 2, creativity: 4, autonomy: 3, prestige: 2, balance: 4, team: 4, variety: 3, remote: 1, leadership: 3 },
       salary: [[8500, 10500], [11000, 14000], [14000, 19000]], demand: 5, ai: 1,
       outlook: 'מחסור גדול בגננות ובגננים – השמה כמעט מיידית בסיום הלימודים.',
       study: { years: 4, type: 'academic', math: 3, psych: 'low' }, env: 'clinic', shifts: false,
